@@ -103,7 +103,7 @@ let { selectedIED }: Props = $props()
 	}
 
 	.connected-ied {
-		margin: 0;
+		margin: 0 -0.75rem;
 		font-size: 0.875rem;
 		line-height: 1.5;
 	}
@@ -112,7 +112,7 @@ let { selectedIED }: Props = $props()
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 		gap: 0.25rem;
-		padding-bottom: 0.5rem;
+		padding: 0 0.75rem 0.5rem;
 		border-bottom: 1px solid var(--color-cyan, #2aa198);
 	}
 
