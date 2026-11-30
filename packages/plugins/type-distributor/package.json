@@ -41,7 +41,7 @@
 		}
 	},
 	"devDependencies": {
-		"@lucide/svelte": "^1.61.0",
+		"@lucide/svelte": "^1.82.0",
 		"@openscd/oscd-api": "^0.1.6",
 		"@openscd/oscd-editor": "^1.8.0",
 		"@oscd-plugins/core": "workspace:^",
@@ -57,7 +57,7 @@
 		"concurrently": "^7.6.0",
 		"jsdom": "^21.1.1",
 		"postcss": "^8.5.6",
-		"svelte": "^5.46.0",
+		"svelte": "^5.59.2",
 		"svelte-check": "^4.3.4",
 		"tailwindcss": "^3.4.19",
 		"tailwindcss-animate": "^1.0.7",
