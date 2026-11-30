@@ -60,16 +60,24 @@ const affectedPublisherIEDs = $derived(
 			</span>
 		</Accordion.Trigger>
 		<Accordion.Content
-			class="px-3 text-xs leading-normal data-[state=closed]:hidden data-[state=open]:block"
+			class="text-xs leading-normal data-[state=closed]:hidden data-[state=open]:block"
 		>
-			<hr class="dashed-separator" />
-			<div class="ml-4 flex flex-col">
-				<div>Label: {serviceLabel}</div>
-				<div>MessageType: {serviceType}</div>
+			<hr
+				class="dashed-separator"
+				style={`--separator-color: var(${color})`}
+			/>
+			<div class="px-3">
+				<div class="ml-4 flex flex-col">
+					<div>Label: {serviceLabel}</div>
+					<div>MessageType: {serviceType}</div>
+				</div>
 			</div>
 
-			<hr class="solid-separator" />
-			<div>
+			<hr
+				class="solid-separator"
+				style={`--separator-color: var(${color})`}
+			/>
+			<div class="px-3">
 				{#if affectedSubscriberIEDs.length + affectedPublisherIEDs.length === 0}
 					<p class="px-2">No items found</p>
 				{:else}
@@ -99,11 +107,13 @@ const affectedPublisherIEDs = $derived(
 <style>
 	.dashed-separator,
 	.solid-separator {
-		width: 95%;
+		width: 100%;
 		border: 0;
-		border-top: 0.1rem solid var(--color-accent);
-		margin-right: auto;
-		margin-left: auto;
+		border-top-width: 0.1rem;
+		border-top-style: solid;
+		border-top-color: var(--separator-color);
+		margin-right: 0;
+		margin-left: 0;
 	}
 
 	.dashed-separator {

@@ -42,3 +42,28 @@ it('GIVEN a publisher accordion WHEN opened and closed THEN its content visibili
 			?.getAttribute('data-state')
 	).toBe('closed')
 })
+
+it('GIVEN a colored publisher accordion WHEN rendered THEN its separators span the card and use the context color', () => {
+	render(PublisherSubscriberAccordion, {
+		open: true,
+		serviceType: 'SampledValues',
+		serviceLabel: 'MSVCB01',
+		color: '--color-message-sampledvalues',
+		connectionDirection: ConnectionTypeDirection.OUTGOING,
+		affectedIEDObjects: []
+	})
+
+	const separators = screen.getAllByRole('separator')
+
+	expect(separators).toHaveLength(2)
+	for (const separator of separators) {
+		const style = getComputedStyle(separator)
+
+		expect(style.width).toBe('100%')
+		expect(style.marginLeft).toBe('0px')
+		expect(style.marginRight).toBe('0px')
+		expect(separator.style.getPropertyValue('--separator-color')).toBe(
+			'var(--color-message-sampledvalues)'
+		)
+	}
+})
