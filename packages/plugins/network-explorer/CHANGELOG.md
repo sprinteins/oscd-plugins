@@ -5,6 +5,14 @@ All notable changes to the network explorer plugin will be documented here
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.22] - 2026-11-30
+### Changed
+- Migrated the Network Explorer UI from SMUI and the legacy shared UI package to the shared Shadcn components
+- Extracted cable form behavior into UI-free modules with unit tests
+
+### Removed
+- Removed the Network Explorer dependencies on SMUI and `@oscd-plugins/ui`
+
 ## [0.0.21] - 2026-01-26
 ### Fixed
 - Fitview infinite update cycle, no fitView on bay change
