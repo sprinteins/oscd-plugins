@@ -110,15 +110,3 @@ Follow the style already used in that file:
 - match the existing structure instead of inventing a new one
 
 The PR template also expects changelog updates when they apply.
-
-## AI-assisted work
-
-This repository already contains AI-related guidance that is useful when working on `type-distributor`.
-
-Useful files:
-
-- `.github/copilot-instructions.md` for project structure, commands, and conventions
-- `.github/agents/vitest.agent.md` for Vitest-oriented testing guidance
-- `.github/skills/vitest-test/SKILL.md` for expectations when editing `*.spec.ts`
-
-Use AI output as a draft, not as the source of truth.
