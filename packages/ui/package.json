@@ -27,8 +27,8 @@
 		"@sveltejs/vite-plugin-svelte": "^4.0.0",
 		"@tsconfig/svelte": "^5.0.4",
 		"storybook": "^8.3.5",
-		"svelte": "^5.0.0",
-		"svelte-check": "^4.0.4",
+		"svelte": "^5.60.2",
+		"svelte-check": "^4.7.9",
 		"tslib": "^2.7.0",
 		"typescript": "^5.5.3",
 		"vite": "^5.4.8"
