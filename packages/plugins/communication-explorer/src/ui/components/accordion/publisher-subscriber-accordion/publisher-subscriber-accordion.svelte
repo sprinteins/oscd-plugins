@@ -10,7 +10,6 @@ interface Props {
 	serviceType: MessageType
 	serviceLabel?: string
 	affectedIEDObjects?: ServiceObject[]
-	color: string
 	connectionDirection: ConnectionTypeDirection
 }
 
@@ -19,7 +18,6 @@ let {
 	serviceType,
 	serviceLabel = '',
 	affectedIEDObjects = [],
-	color,
 	connectionDirection
 }: Props = $props()
 
@@ -51,7 +49,6 @@ const affectedPublisherIEDs = $derived(
 	<Accordion.Item
 		value="service"
 		class="rounded-md border-2 border-[var(--color-accent)] bg-[#ede8d7]"
-		style={`border-color: var(${color})`}
 	>
 		<Accordion.Trigger class="px-3 py-[0.4rem] text-xs leading-normal hover:no-underline">
 			<span class="flex min-w-0 items-center gap-2">
@@ -64,7 +61,7 @@ const affectedPublisherIEDs = $derived(
 		>
 			<hr
 				class="dashed-separator"
-				style={`--separator-color: var(${color})`}
+				style="--separator-color: var(--color-accent)"
 			/>
 			<div class="px-3">
 				<div class="ml-4 flex flex-col">
@@ -75,7 +72,7 @@ const affectedPublisherIEDs = $derived(
 
 			<hr
 				class="solid-separator"
-				style={`--separator-color: var(${color})`}
+				style="--separator-color: var(--color-accent)"
 			/>
 			<div class="px-3">
 				{#if affectedSubscriberIEDs.length + affectedPublisherIEDs.length === 0}

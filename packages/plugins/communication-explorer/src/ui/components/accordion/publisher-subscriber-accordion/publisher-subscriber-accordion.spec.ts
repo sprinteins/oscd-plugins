@@ -16,7 +16,6 @@ it('GIVEN a publisher accordion WHEN opened and closed THEN its content visibili
 	render(PublisherSubscriberAccordion, {
 		serviceType: 'GOOSE',
 		serviceLabel: 'GCB',
-		color: '--color-message-goose',
 		connectionDirection: ConnectionTypeDirection.OUTGOING,
 		affectedIEDObjects: []
 	})
@@ -43,12 +42,11 @@ it('GIVEN a publisher accordion WHEN opened and closed THEN its content visibili
 	).toBe('closed')
 })
 
-it('GIVEN a colored publisher accordion WHEN rendered THEN its separators span the card and use the context color', () => {
+it('GIVEN a publisher accordion WHEN rendered THEN its separators span the card and use the accent color', () => {
 	render(PublisherSubscriberAccordion, {
 		open: true,
 		serviceType: 'SampledValues',
 		serviceLabel: 'MSVCB01',
-		color: '--color-message-sampledvalues',
 		connectionDirection: ConnectionTypeDirection.OUTGOING,
 		affectedIEDObjects: []
 	})
@@ -63,7 +61,7 @@ it('GIVEN a colored publisher accordion WHEN rendered THEN its separators span t
 		expect(style.marginLeft).toBe('0px')
 		expect(style.marginRight).toBe('0px')
 		expect(separator.style.getPropertyValue('--separator-color')).toBe(
-			'var(--color-message-sampledvalues)'
+			'var(--color-accent)'
 		)
 	}
 })

@@ -188,7 +188,7 @@ function handleConnectionClick(connection: IEDConnection) {
 		--color-cyan: #2aa198;
 		--color-accent: var(--color-cyan);
 		--color-canvas-background: #f3ecda;
-		--color-sidebar-background: #fdf6e3;
+		--color-sidebar-background: var(--mdc-theme-background);
 		--color-message-goose: #288409;
 		--color-message-highlight-goose: #9bff00;
 		--color-message-mms: #3253a8;

@@ -6,7 +6,6 @@ import {
 	createServiceItems,
 	filterVisibleServiceItems
 } from '../../../../headless/services/ied-detail-view'
-import type { MessageType } from '../../../../headless/types'
 import { filterState } from '../../../../stores/_store-view-filter'
 import PublisherSubscriberAccordion from '../../accordion/publisher-subscriber-accordion/publisher-subscriber-accordion.svelte'
 import type { IEDElkNode, RootNode } from '../../diagram'
@@ -17,13 +16,6 @@ interface Props {
 }
 
 let { rootNode, IEDSelection }: Props = $props()
-
-const serviceTypeColor: Record<MessageType, string> = {
-	GOOSE: '--color-message-goose',
-	MMS: '--color-message-mms',
-	SampledValues: '--color-message-sampledvalues',
-	Unknown: '--color-message-unknown'
-}
 
 const relations = $derived(
 	getConnectedIEDsByLabel(rootNode, IEDSelection.label)
@@ -88,7 +80,6 @@ let detailsCollapsed = $state(true)
 	<div class="ml-4 flex flex-col gap-4">
 		{#each visibleServiceItems as service}
 			<PublisherSubscriberAccordion
-				color={serviceTypeColor[service.serviceType]}
 				serviceType={service.serviceType}
 				serviceLabel={service.serviceTypeLabel}
 				affectedIEDObjects={[service]}

@@ -35,7 +35,7 @@ it('GIVEN the TelemetryView WHEN rendered THEN its legacy-compatible layout toke
 	expect(styles.height).toBe('100%')
 	expect(styles.getPropertyValue('--sidebar-width').trim()).toBe('400px')
 	expect(styles.getPropertyValue('--color-sidebar-background').trim()).toBe(
-		'#fdf6e3'
+		'var(--mdc-theme-background)'
 	)
 	expect(styles.getPropertyValue('--color-canvas-background').trim()).toBe(
 		'#f3ecda'
