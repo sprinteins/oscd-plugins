@@ -1,34 +1,45 @@
 <script lang="ts">
+import { Table } from '@oscd-plugins/core-ui-svelte'
 import type { IEDConnectionWithCustomValues } from '../../diagram'
 
-    interface Props {
-        ConnectionSelection: IEDConnectionWithCustomValues;
-    }
+interface Props {
+	ConnectionSelection: IEDConnectionWithCustomValues
+}
 
-    let { ConnectionSelection }: Props = $props();
+let { ConnectionSelection }: Props = $props()
 </script>
 
-<table>
-	<tbody>
-    <tr>
-        <td>ID:</td>
-        <td>{ConnectionSelection.id}</td>
-    </tr>
-    <tr>
-        <td>Sources:</td>
-        <td>{ConnectionSelection.sourceIED?.iedName}</td>
-    </tr>
-    <tr>
-        <td>Targets:</td>
-        <td>{ConnectionSelection.targetIED?.iedName}</td>
-    </tr>
-    <tr>
-        <td>ServiceType:</td>
-        <td>{ConnectionSelection.messageType}</td>
-    </tr>
-    <tr>
-        <td>ServiceType Label:</td>
-        <td>{ConnectionSelection.messageTypeLabel}</td>
-    </tr>
-	</tbody>
-</table>
+<Table.Root class="text-xs leading-normal">
+	<Table.Body>
+		<Table.Row class="border-0">
+			<Table.Cell class="py-0 pl-0 pr-4 align-top">ID:</Table.Cell>
+			<Table.Cell class="p-0 align-top">{ConnectionSelection.id}</Table.Cell>
+		</Table.Row>
+		<Table.Row class="border-0">
+			<Table.Cell class="py-0 pl-0 pr-4 align-top">Sources:</Table.Cell>
+			<Table.Cell class="p-0 align-top"
+				>{ConnectionSelection.sourceIED?.iedName}</Table.Cell
+			>
+		</Table.Row>
+		<Table.Row class="border-0">
+			<Table.Cell class="py-0 pl-0 pr-4 align-top">Targets:</Table.Cell>
+			<Table.Cell class="p-0 align-top"
+				>{ConnectionSelection.targetIED?.iedName}</Table.Cell
+			>
+		</Table.Row>
+		<Table.Row class="border-0">
+			<Table.Cell class="py-0 pl-0 pr-4 align-top">ServiceType:</Table.Cell>
+			<Table.Cell class="p-0 align-top"
+				>{ConnectionSelection.messageType}</Table.Cell
+			>
+		</Table.Row>
+		<Table.Row class="border-0">
+			<Table.Cell class="py-0 pl-0 pr-4 align-top"
+				>ServiceType Label:</Table.Cell
+			>
+			<Table.Cell class="p-0 align-top"
+				>{ConnectionSelection.messageTypeLabel}</Table.Cell
+			>
+		</Table.Row>
+	</Table.Body>
+</Table.Root>
