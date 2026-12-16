@@ -147,7 +147,7 @@ function confirm(): void {
 	.cable-name p {
 		min-height: 1.25rem;
 		margin: 0;
-		color: var(--color-red, #b00020);
+		color: var(--color-red);
 	}
 
 	.actions {

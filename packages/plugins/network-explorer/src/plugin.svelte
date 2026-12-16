@@ -57,8 +57,8 @@ const {
 <style>
 	main {
 		--sidebar-width: 20rem;
-		--color-white: #f9f7f1;
-		--color-cyan: #2aa198;
-		--color-red: #b00020;
+		--color-white: hsl(var(--card));
+		--color-cyan: hsl(var(--primary));
+		--color-red: hsl(var(--destructive));
 	}
 </style>
