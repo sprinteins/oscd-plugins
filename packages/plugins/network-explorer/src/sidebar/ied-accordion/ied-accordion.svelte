@@ -62,43 +62,44 @@ let { selectedIED }: Props = $props()
 		line-height: 1.5;
 	}
 
-	:global(.port-list) {
+	/* TODO: Move this repeated accordion variant and all of these plugin-specific styles into a reusable core UI component, then remove these global overrides. */
+	:global(.ied-information .port-list) {
 		display: flex;
 		flex-direction: column;
 		gap: 0.75rem;
 	}
 
-	:global(.port-information) {
-		border: 2px solid var(--color-cyan, #2aa198);
+	:global(.ied-information .port-information) {
+		border: 2px solid var(--color-cyan);
 		border-radius: 0.375rem;
 		overflow: hidden;
-		background-color: var(--color-white, #f9f7f1);
+		background-color: var(--color-white);
 	}
 
-	:global(.port-trigger) {
+	:global(.ied-information .port-trigger) {
 		justify-content: flex-start;
 		padding: 0.5rem 0.75rem;
 		font-size: 0.875rem;
 		font-weight: 600;
 		line-height: 1.5;
-		border-bottom: 1px dashed var(--color-cyan, #2aa198);
+		border-bottom: 1px dashed var(--color-cyan);
 		text-align: left;
 		text-decoration: none;
 	}
 
-	:global(.port-trigger > svg) {
+	:global(.ied-information .port-trigger > svg) {
 		margin-left: auto;
 	}
 
-	:global(.port-trigger:hover) {
+	:global(.ied-information .port-trigger:hover) {
 		text-decoration: none;
 	}
 
-	:global(.port-trigger[data-state='closed']) {
+	:global(.ied-information .port-trigger[data-state='closed']) {
 		border-bottom-color: transparent;
 	}
 
-	:global(.port-content > div) {
+	:global(.ied-information .port-content > div) {
 		padding: 0.5rem 0.75rem 0.75rem;
 	}
 
@@ -113,7 +114,7 @@ let { selectedIED }: Props = $props()
 		grid-template-columns: minmax(0, 1fr);
 		gap: 0.25rem;
 		padding-bottom: 0.5rem;
-		border-bottom: 1px solid var(--color-cyan, #2aa198);
+		border-bottom: 1px solid var(--color-cyan);
 	}
 
 	.connected-ied dd {
