@@ -102,6 +102,14 @@ function ondelete(deleteEvent: { nodes: Node[]; edges: Edge[] }): void {
 		height: 100%;
 		min-width: 0;
 		min-height: 0;
+		background-color: var(--oscd-theme-base2, #f3ecda);
+		font-size: 12px;
+		letter-spacing: 0.2px;
+	}
+
+	network-diagram :global(.svelte-flow__handle) {
+		width: 8px;
+		height: 8px;
 	}
 
 	:global(.svelte-flow__pane) {
