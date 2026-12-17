@@ -70,10 +70,10 @@ let { selectedIED }: Props = $props()
 	}
 
 	:global(.ied-information .port-information) {
-		border: 2px solid var(--color-cyan);
+		border: 2px solid var(--color-cyan, #2aa198);
 		border-radius: 0.375rem;
 		overflow: hidden;
-		background-color: var(--color-white);
+		background-color: var(--color-white, #f9f7f1);
 	}
 
 	:global(.ied-information .port-trigger) {
@@ -82,7 +82,7 @@ let { selectedIED }: Props = $props()
 		font-size: 0.875rem;
 		font-weight: 600;
 		line-height: 1.5;
-		border-bottom: 1px dashed var(--color-cyan);
+		border-bottom: 1px dashed var(--color-cyan, #2aa198);
 		text-align: left;
 		text-decoration: none;
 	}
@@ -114,7 +114,7 @@ let { selectedIED }: Props = $props()
 		grid-template-columns: minmax(0, 1fr);
 		gap: 0.25rem;
 		padding-bottom: 0.5rem;
-		border-bottom: 1px solid var(--color-cyan);
+		border-bottom: 1px solid var(--color-cyan, #2aa198);
 	}
 
 	.connected-ied dd {

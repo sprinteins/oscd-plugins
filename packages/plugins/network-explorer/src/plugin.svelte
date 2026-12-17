@@ -57,8 +57,8 @@ const {
 <style>
 	main {
 		--sidebar-width: 20rem;
-		--color-white: hsl(var(--card));
-		--color-cyan: hsl(var(--primary));
-		--color-red: hsl(var(--destructive));
+		--color-white: var(--oscd-theme-base3, #f9f7f1);
+		--color-cyan: var(--oscd-theme-primary, #2aa198);
+		--color-red: var(--oscd-theme-error, #b00020);
 	}
 </style>
