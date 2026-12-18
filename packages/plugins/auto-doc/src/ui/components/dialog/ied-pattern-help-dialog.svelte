@@ -1,21 +1,11 @@
 <script lang="ts">
-import Button, { Label } from '@smui/button'
-import Dialog, { Title, Content, Actions } from '@smui/dialog'
-
-interface Props {
-	isOpen?: boolean
-}
-
-let { isOpen = $bindable(false) }: Props = $props()
+import { Button } from '@oscd-plugins/core-ui-svelte'
+import { closeDialog } from './open-dialog'
 </script>
 
-<Dialog
-    bind:open={isOpen}
-    aria-labelledby="ied-pattern-help-dialog-title"
-    aria-describedby="ied-pattern-help-dialog-content"
->
-    <Title id="ied-pattern-help-dialog-title">IED Pattern Help</Title>
-    <Content id="ied-pattern-help-dialog-content">
+<section class="help-dialog" aria-labelledby="ied-pattern-help-dialog-title" aria-describedby="ied-pattern-help-dialog-content">
+    <h2 id="ied-pattern-help-dialog-title" class="mb-4 text-lg font-semibold">IED Pattern Help</h2>
+    <div id="ied-pattern-help-dialog-content" class="text-sm">
         Filter IEDs using patterns or XPath expressions. Leave empty to match
         all IEDs.<br /><br />
 
@@ -67,13 +57,11 @@ let { isOpen = $bindable(false) }: Props = $props()
                 <code>CTRL_BAY1</code>
             </li>
         </ul>
-        <Actions>
-            <Button>
-                <Label>Got it</Label>
-            </Button>
-        </Actions>
-    </Content>
-</Dialog>
+    </div>
+    <div class="mt-4 flex justify-end">
+        <Button.Root onclick={() => closeDialog('confirm')}>Got it</Button.Root>
+    </div>
+</section>
 
 <style>
     code {
@@ -87,6 +75,9 @@ let { isOpen = $bindable(false) }: Props = $props()
     }
 
     ul {
+        list-style: disc;
+        margin: 0.5rem 0;
+        padding-left: 1.25rem;
         display: flex;
         flex-direction: column;
         gap: 0.25rem;

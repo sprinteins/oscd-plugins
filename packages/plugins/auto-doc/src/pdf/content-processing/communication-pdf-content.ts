@@ -9,6 +9,7 @@ import {
 	HORIZONTAL_SPACING,
 	LIST_INDENT,
 	NESTED_LIST_INDENT,
+	PAGE_BUFFER,
 	TEXT_MARGIN_OFFSET,
 	TEXT_SIZES
 } from '../core'
@@ -30,6 +31,8 @@ interface RenderContext {
 	pageManager: PdfPageManager
 	pageWidth: number
 }
+
+const HEADING_SPACING = 2
 
 const MESSAGE_TYPES: MessageType[] = [
 	{ name: 'MMS', color: { r: 50, g: 83, b: 168 } },
@@ -70,7 +73,7 @@ function createTextRenderer(context: RenderContext) {
 		renderHeading(text: string, fontSize: number) {
 			pageManager.ensureSpace(fontSize)
 			this.renderText(text, fontSize, FONT_STYLES.BOLD)
-			pageManager.incrementPosition(2)
+			pageManager.incrementPosition(HEADING_SPACING)
 		}
 	}
 }
@@ -131,9 +134,16 @@ function renderMessageTypeLegend(
 	renderer: ReturnType<typeof createTextRenderer>
 ) {
 	const { doc, pageManager, pageWidth } = context
+	const itemsPerRow = 2
+	const rowCount = Math.ceil(MESSAGE_TYPES.length / itemsPerRow)
+	pageManager.ensureSpace(
+		Math.max(
+			TEXT_SIZES.H3,
+			PAGE_BUFFER + HEADING_SPACING + rowCount * DEFAULT_LINE_HEIGHT
+		)
+	)
 	renderer.renderHeading('Message Type Legend', TEXT_SIZES.H3)
 
-	const itemsPerRow = 2
 	const iconRadius = 1.5
 	let currentItem = 0
 

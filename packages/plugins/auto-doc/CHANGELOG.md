@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.19.1] - 2026-12-17
+### Changed
+- Migrated Auto Doc controls and dialogs from SMUI and the legacy shared UI package to shared Shadcn components.
+- Updated embedded Communication Explorer and Network Explorer views.
+- Compressed PNG images in generated PDFs without reducing image quality.
+
+### Fixed
+- Restored the Network Explorer preview and made connected diagrams readable in generated PDFs.
+- Kept the Communication Explorer message type legend together across PDF page breaks.
+- Fixed Escape dismissal for Auto Doc dialogs when embedded in a host.
+- Corrected Auto Doc TypeScript errors.
 
 ## [1.19.0] - 2026-09-22
 ### Changed

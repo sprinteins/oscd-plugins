@@ -1,0 +1,33 @@
+name: Run Browser Tests
+
+on:
+  workflow_call:
+    inputs:
+      package-name:
+        required: true
+        type: string
+
+jobs:
+  test-browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install package dependencies
+        run: pnpm run ${{ inputs.package-name }}:install
+
+      - name: Install Playwright Chromium
+        run: pnpm --dir packages/plugins/${{ inputs.package-name }} exec playwright install --with-deps --only-shell chromium
+
+      - name: Run browser tests
+        run: pnpm --dir packages/plugins/${{ inputs.package-name }} exec vitest run --config vitest.browser.config.ts

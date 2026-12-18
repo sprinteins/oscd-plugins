@@ -6,7 +6,7 @@ import CommunicationElement from '@/ui/components/elements/communication-element
 import NetworkElement from '@/ui/components/elements/network-element/network-element.svelte'
 import jsPDF from 'jspdf'
 import autoTable, { type FontStyle } from 'jspdf-autotable'
-import zipcelx from 'zipcelx'
+import zipcelx, { type ZipCelXRow } from 'zipcelx'
 import { docTemplatesStore, placeholderStore, signallistStore } from '../stores'
 import { renderComponentOffscreen } from './rendering'
 import { writeCommunicationContentToPdf } from './content-processing'
@@ -344,7 +344,9 @@ async function generatePdf(
 			HORIZONTAL_SPACING,
 			pageManager.getCurrentPosition(),
 			width,
-			height
+			height,
+			undefined,
+			format.toUpperCase() === 'PNG' ? 'FAST' : undefined
 		)
 
 		const padding = Math.round(height) + DEFAULT_LINE_HEIGHT
@@ -381,11 +383,11 @@ async function generatePdf(
 			signallistStore.searchForMatchOnSignalList(selectedRows)
 		allInvalidities.push(...invaliditiesReports)
 
-		const header = selectedRows.map((r) => ({
+		const header: ZipCelXRow = selectedRows.map((r) => ({
 			value: r.primaryInput,
 			type: 'string'
 		}))
-		const individualRows = tableRows.map((row) =>
+		const individualRows: ZipCelXRow[] = tableRows.map((row) =>
 			row.map((r) => ({ value: r, type: 'string' }))
 		)
 

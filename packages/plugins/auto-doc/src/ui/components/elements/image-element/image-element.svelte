@@ -18,8 +18,8 @@ let imagePreview = $state(
 )
 let imageScale: string = $state(parsedContent?.scale || 'Small')
 
-async function handleImageUpload(event) {
-	const file = event.target.files[0]
+async function handleImageUpload(event: Event) {
+	const file = (event.currentTarget as HTMLInputElement).files?.[0]
 	if (file?.type.startsWith('image/')) {
 		const base64String = await imageUtils.convertImageToBase64(file)
 		const reader = new FileReader()

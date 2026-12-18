@@ -1,7 +1,9 @@
 <script lang="ts">
-import PlaceholderHelpDialog from '@/ui/components/dialog/placeholder-help-dialog.svelte'
+import { Button } from '@oscd-plugins/core-ui-svelte'
+import Braces from 'lucide-svelte/icons/braces'
+import CircleHelp from 'lucide-svelte/icons/circle-help'
+import { openDialog, PlaceholderHelpDialog } from '@/ui/components/dialog'
 import Tooltip from '@/ui/components/tooltip/tooltip.svelte'
-import CustomIconButton from '@oscd-plugins/ui/src/components/smui-wrapper/custom-icon-button.svelte'
 import TableColumn from './table-column.svelte'
 
 interface Props {
@@ -23,8 +25,6 @@ let selectedCell = $state({
 	row: 0
 })
 
-let isPlaceholderHelpDialogOpen = $state(false)
-
 if (content.trim()) {
 	data = JSON.parse(content)
 }
@@ -40,15 +40,18 @@ function insertPlaceholder() {
 }
 </script>
 
-<PlaceholderHelpDialog bind:isOpen={isPlaceholderHelpDialogOpen}/>
 
 <div class="table-element"> 
-    <div>
+    <div class="flex gap-1">
         <Tooltip text="Insert&nbsp;Placeholder">
-            <CustomIconButton icon="data_object" size="small" onclick={insertPlaceholder}/>
+            <Button.Root variant="ghost" size="icon" class="size-8" aria-label="Insert Placeholder" onclick={insertPlaceholder}>
+                <Braces />
+            </Button.Root>
         </Tooltip>
         <Tooltip text="Placeholder&nbsp;Help">
-            <CustomIconButton icon="help" size="small" onclick={() => isPlaceholderHelpDialogOpen = true}/>
+            <Button.Root variant="ghost" size="icon" class="size-8" aria-label="Placeholder Help" onclick={() => openDialog(PlaceholderHelpDialog)}>
+                <CircleHelp />
+            </Button.Root>
         </Tooltip>
     </div>
     <div class="table-element-grid">

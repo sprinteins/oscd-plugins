@@ -15,7 +15,7 @@ const { xmlDocument } = pluginStore
 //====== ACTIONS ======//
 
 function addElementToXmlDocument(
-	newElementTagName: DataTypeTemplates.AllowedTag,
+	newElementTagName: DataTypeTemplates.AllowedTags,
 	elementAttributes: Record<string, string | null>
 ) {
 	const { dataTypeTemplatesRootElement } = dataTypeTemplatesStore

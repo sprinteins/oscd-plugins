@@ -1,16 +1,22 @@
 <script lang="ts">
-import PlaceholderHelpDialog from '@/ui/components/dialog/placeholder-help-dialog.svelte'
-import Tooltip from '@/ui/components/tooltip/tooltip.svelte'
-import { debounce } from '@/utils'
-import Button from '@oscd-plugins/ui/src/components/smui-wrapper/button/button.svelte'
-import CustomIconButton from '@oscd-plugins/ui/src/components/smui-wrapper/custom-icon-button.svelte'
-import { Group } from '@smui/button'
+import { Button } from '@oscd-plugins/core-ui-svelte'
 import { Editor } from '@tiptap/core'
-import ListItem from '@tiptap/extension-list-item'
 import TextStyle from '@tiptap/extension-text-style'
 import Underline from '@tiptap/extension-underline'
 import StarterKit from '@tiptap/starter-kit'
+import Bold from 'lucide-svelte/icons/bold'
+import Braces from 'lucide-svelte/icons/braces'
+import CircleHelp from 'lucide-svelte/icons/circle-help'
+import Italic from 'lucide-svelte/icons/italic'
+import List from 'lucide-svelte/icons/list'
+import ListOrdered from 'lucide-svelte/icons/list-ordered'
+import Pilcrow from 'lucide-svelte/icons/pilcrow'
+import Redo2 from 'lucide-svelte/icons/redo-2'
+import Undo2 from 'lucide-svelte/icons/undo-2'
 import { onDestroy, onMount } from 'svelte'
+import { openDialog, PlaceholderHelpDialog } from '@/ui/components/dialog'
+import Tooltip from '@/ui/components/tooltip/tooltip.svelte'
+import { debounce } from '@/utils'
 
 let element: Element | undefined = $state()
 let editor: Editor | undefined = $state()
@@ -21,8 +27,6 @@ interface Props {
 
 let { content = $bindable(''), onContentChange }: Props = $props()
 
-let isPlaceholderHelpDialogOpen = $state(false)
-
 const ONE_SECOND_IN_MS = 1000
 const debouncedContentChange = debounce(onContentChange, ONE_SECOND_IN_MS)
 
@@ -30,7 +34,7 @@ onMount(() => {
 	editor = new Editor({
 		element: element,
 		extensions: [
-			TextStyle.configure({ types: [ListItem.name] }),
+			TextStyle,
 			StarterKit.configure({
 				heading: {
 					levels: [1, 2, 3]
@@ -75,106 +79,65 @@ function insertPlaceholder() {
 }
 </script>
 
-<PlaceholderHelpDialog bind:isOpen={isPlaceholderHelpDialogOpen}/>
+
+{#snippet toolbarButton(
+    label: string,
+    Icon: typeof Bold,
+    onclick: () => void,
+    options: { isActive?: boolean; disabled?: boolean } = {}
+)}
+    <Tooltip text={label.replaceAll(' ', '\u00a0')}>
+        <Button.Root
+            variant={options.isActive ? 'secondary' : 'ghost'}
+            size="icon"
+            class="size-8"
+            aria-label={label}
+            aria-pressed={options.isActive}
+            disabled={options.disabled}
+            {onclick}
+        >
+            <Icon />
+        </Button.Root>
+    </Tooltip>
+{/snippet}
 
 {#if editor}
     <div class="control-group">
         <div class="text-controls">
-            <Group>
-                <Button
-                    onclick={() => editor!.chain().focus().toggleHeading({ level: 1 }).run()}
-                    type={editor.isActive("heading", { level: 1 }) ? "primary" : "secondary"}
-                >
-                    H1
-                </Button>
-                <Button
-                    onclick={() => editor!.chain().focus().toggleHeading({ level: 2 }).run()}
-                    type={editor.isActive("heading", { level: 2 }) ? "primary" : "secondary"}
-                >
-                    H2
-                </Button>
-                <Button
-                    onclick={() => editor!.chain().focus().toggleHeading({ level: 3 }).run()}
-                    type={editor.isActive("heading", { level: 3 }) ? "primary" : "secondary"}
-                >
-                    H3
-                </Button>
-            </Group>
-            <div class="button-group">
-                <Tooltip text="Bold">
-                    <CustomIconButton
-                        onclick={() => editor!.chain().focus().toggleBold().run()}
-                        size="small"
-                        disabled={!editor.can().chain().focus().toggleBold().run()}
-                        color={editor.isActive("bold") ? "black" : "primary"}
-                        icon="bold"
-                    />
-                </Tooltip>
-                <Tooltip text="Italic">
-                    <CustomIconButton
-                        onclick={() => editor!.chain().focus().toggleItalic().run()}
-                        size="small"
-                        disabled={!editor.can().chain().focus().toggleItalic().run()}
-                        color={editor.isActive("italic") ? "black" : "primary"}
-                        icon="italic"
-                    />
-                </Tooltip>
-                <Tooltip text="Paragraph">
-                    <CustomIconButton
-                        onclick={() => editor!.chain().focus().setParagraph().run()}
-                        size="small"
-                        color={editor.isActive("paragraph") ? "black" : "primary"}
-                        icon="paragraph"
-                    />
-                </Tooltip>
-                <Tooltip text="Bullet&nbsp;List">
-                    <CustomIconButton
-                        onclick={() => editor!.chain().focus().toggleBulletList().run()}
-                        size="small"
-                        color={editor.isActive("bulletList") ? "black" : "primary"}
-                        icon="bullet_list"
-                    />
-                </Tooltip>
-                <Tooltip text="Numbered&nbsp;List">
-                    <CustomIconButton
-                        onclick={() => editor!.chain().focus().toggleOrderedList().run()}
-                        size="small"
-                        color={editor.isActive("orderedList") ? "black" : "primary"}
-                        icon="numbered_list"
-                    />
-                </Tooltip>
-                <Tooltip text="Insert&nbsp;Placeholder">
-                    <CustomIconButton
-                        onclick={insertPlaceholder}
-                        size="small"
-                        color={"primary"}
-                        icon="data_object"
-                    />
-                </Tooltip>
-                <Tooltip text="Placeholder&nbsp;Help">
-                    <CustomIconButton 
-                        onclick={() => isPlaceholderHelpDialogOpen = true}
-                        size="small" 
-                        color="primary" 
-                        icon="help" 
-                    />
-                </Tooltip>
-                <Tooltip text="Undo">
-                    <CustomIconButton
-                        onclick={() => editor!.chain().focus().undo().run()}
-                        size="small"
-                        color="primary"
-                        icon="undo"
-                    />
-                </Tooltip>
-                <Tooltip text="Redo">
-                    <CustomIconButton
-                        onclick={() => editor!.chain().focus().redo().run()}
-                        size="small"
-                        color="primary"
-                        icon="redo"
-                    />
-                </Tooltip>
+            <div class="button-group" role="group" aria-label="Heading level">
+                {#each [1, 2, 3] as const as level}
+                    <Button.Root
+                        variant={editor.isActive('heading', { level }) ? 'default' : 'outline'}
+                        size="sm"
+                        aria-pressed={editor.isActive('heading', { level })}
+                        onclick={() => editor!.chain().focus().toggleHeading({ level }).run()}
+                    >
+                        H{level}
+                    </Button.Root>
+                {/each}
+            </div>
+            <div class="button-group" role="toolbar" aria-label="Text formatting">
+                {@render toolbarButton('Bold', Bold, () => editor!.chain().focus().toggleBold().run(), {
+                    isActive: editor.isActive('bold'),
+                    disabled: !editor.can().chain().focus().toggleBold().run()
+                })}
+                {@render toolbarButton('Italic', Italic, () => editor!.chain().focus().toggleItalic().run(), {
+                    isActive: editor.isActive('italic'),
+                    disabled: !editor.can().chain().focus().toggleItalic().run()
+                })}
+                {@render toolbarButton('Paragraph', Pilcrow, () => editor!.chain().focus().setParagraph().run(), {
+                    isActive: editor.isActive('paragraph')
+                })}
+                {@render toolbarButton('Bullet List', List, () => editor!.chain().focus().toggleBulletList().run(), {
+                    isActive: editor.isActive('bulletList')
+                })}
+                {@render toolbarButton('Numbered List', ListOrdered, () => editor!.chain().focus().toggleOrderedList().run(), {
+                    isActive: editor.isActive('orderedList')
+                })}
+                {@render toolbarButton('Insert Placeholder', Braces, insertPlaceholder)}
+                {@render toolbarButton('Placeholder Help', CircleHelp, () => openDialog(PlaceholderHelpDialog))}
+                {@render toolbarButton('Undo', Undo2, () => editor!.chain().focus().undo().run())}
+                {@render toolbarButton('Redo', Redo2, () => editor!.chain().focus().redo().run())}
             </div>
         </div>
     </div>
@@ -190,6 +153,12 @@ function insertPlaceholder() {
     
     .button-group {
         display: flex;
+        gap: 0.25rem;
+    }
+
+    /* Tailwind preflight resets typography; restore browser defaults for TipTap-rendered content. */
+    .typing-area :global(:is(h1, h2, h3, h4, h5, h6, p, ul, ol, li, blockquote, pre, code, hr, strong, em, u, s)) {
+        all: revert;
     }
 
     * :global(.tooltip-container) {

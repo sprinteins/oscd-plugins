@@ -1,11 +1,9 @@
 <script lang="ts">
-import type { SignalRow } from '@/stores/signallist.store.d'
-import Checkbox from '@smui/checkbox'
-import Textfield from '@smui/textfield'
-import type { Label, LabelText } from './types.signal-list'
-
+import { Checkbox, Input } from '@oscd-plugins/core-ui-svelte'
 import { signalDndStore } from '@/stores/signal-dnd.store'
+import type { SignalRow } from '@/stores/signallist.store.d'
 import { debounce } from '@/utils'
+import type { Label, LabelText } from './types.signal-list'
 
 interface Props {
 	//Props
@@ -17,7 +15,7 @@ interface Props {
 	secondaryInput?: string
 	isInColumnsZone: boolean
 	columnsLength: number
-	update: (args: { key: keyof SignalRow; value: string }) => void
+	update: (args: { key: keyof SignalRow; value: string | boolean }) => void
 	reorder: (args: { draggedIndex: number; dropIndex: number }) => void
 }
 
@@ -41,9 +39,11 @@ const ONE_SECOND_IN_MS = 1000
 
 const debounceUserInput = debounce(handleInputChange, ONE_SECOND_IN_MS)
 
-function handleInputChange(key: keyof SignalRow, value: string) {
-	primaryInput = key === 'primaryInput' ? value : primaryInput
-	secondaryInput = key === 'secondaryInput' ? value : secondaryInput
+function handleInputChange(key: keyof SignalRow, value: string | boolean) {
+	if (key === 'primaryInput' && typeof value === 'string')
+		primaryInput = value
+	if (key === 'secondaryInput' && typeof value === 'string')
+		secondaryInput = value
 	update({ key, value })
 }
 
@@ -156,27 +156,30 @@ function onDragEnd() {
                                                         <circle cx="12" cy="18" r="2"/>
                                                 </svg>
                                         </div>
-                                        <Checkbox
+                                        <Checkbox.Root
+                                            aria-label="Show column"
                                             bind:checked={isSelected}
-                                            oninput={e => debounceUserInput('isSelected', e.target.checked)}
+                                            onCheckedChange={(checked) => debounceUserInput('isSelected', checked)}
                                         />
                                 </div>
-                                <Textfield
-                                        bind:value={primaryInput}
-                                        variant="outlined"
-                                        label={createSuffixForLabelIfNeeded(label.primaryInputLabel)}
-                                        oninput= {e => debounceUserInput('primaryInput', e.target.value)}
-                                        disabled={!isSelected}
-                                >
-                                </Textfield>
-                                <Textfield
-                                        bind:value={secondaryInput}
-                                        variant="outlined"
-                                        label={createSuffixForLabelIfNeeded(label.secondaryInputLabel)}
-                                        oninput= {e => debounceUserInput('secondaryInput', e.target.value)}
+                                <label class="signal-input">
+                                        <span>{createSuffixForLabelIfNeeded(label.primaryInputLabel)}</span>
+                                        <Input.Root
+                                                bind:value={primaryInput}
+                                                oninput={(e: Event & { currentTarget: HTMLInputElement }) =>
+                                                        debounceUserInput('primaryInput', e.currentTarget.value)}
                                                 disabled={!isSelected}
-                                                >
-                                </Textfield>
+                                        />
+                                </label>
+                                <label class="signal-input">
+                                        <span>{createSuffixForLabelIfNeeded(label.secondaryInputLabel)}</span>
+                                        <Input.Root
+                                                bind:value={secondaryInput}
+                                                oninput={(e: Event & { currentTarget: HTMLInputElement }) =>
+                                                        debounceUserInput('secondaryInput', e.currentTarget.value)}
+                                                disabled={!isSelected}
+                                        />
+                                </label>
                 </div>
         
         <!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -212,7 +215,7 @@ function onDragEnd() {
                 pointer-events: none;
             }
 
-            & :global(.mdc-text-field__input[disabled]){
+            & :global(input[disabled]){
                 cursor: not-allowed;
             }
         }
@@ -249,6 +252,14 @@ function onDragEnd() {
                 }
         }
     
+        .signal-input {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            font-size: 0.75rem;
+            color: hsl(var(--muted-foreground));
+        }
+
         .controls-container {
             display: flex;
             align-items: center;

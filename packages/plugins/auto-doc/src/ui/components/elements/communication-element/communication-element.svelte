@@ -1,23 +1,25 @@
 <script lang="ts">
 import { TelemetryView } from '@oscd-plugins/communication-explorer/lib'
-import { pluginGlobalStore } from '@oscd-plugins/core-ui-svelte'
-import { LegacyTheme } from '@oscd-plugins/ui'
+import { MESSAGE_TYPE } from '@oscd-plugins/core'
+import {
+	Button,
+	Checkbox,
+	Input,
+	Label,
+	pluginGlobalStore
+} from '@oscd-plugins/core-ui-svelte'
+import CircleHelp from 'lucide-svelte/icons/circle-help'
+import Plus from 'lucide-svelte/icons/plus'
+import Trash2 from 'lucide-svelte/icons/trash-2'
+import { tick } from 'svelte'
+import { IedPatternHelpDialog, openDialog } from '@/ui/components/dialog'
 import NoXmlWarning from '../../no-xml-warning/no-xml-warning.svelte'
 import DiagramWithBaySelector from '../diagram-with-bay-selector.svelte'
-import IedPatternHelpDialog from '../../dialog/ied-pattern-help-dialog.svelte'
-import Tooltip from '../../tooltip/tooltip.svelte'
-import Checkbox from '@smui/checkbox'
-import FormField from '@smui/form-field'
-import Textfield from '@smui/textfield'
-import Select, { Option } from '@smui/select'
-import { CustomIconButton } from '@oscd-plugins/ui/src/components'
-import { MESSAGE_TYPE } from '@oscd-plugins/core'
 import type {
 	CommunicationElementParameters,
 	ConnectionFilter,
 	MessageTypeRow
 } from './types.communication'
-import { tick } from 'svelte'
 
 interface Props {
 	onContentChange: (newContent: string) => void
@@ -26,6 +28,7 @@ interface Props {
 }
 
 let { onContentChange, triggerDiagramReady, content = '' }: Props = $props()
+const id = $props.id()
 
 const DEFAULT_ZOOM = 1.0
 const DEFAULT_WIDTH = 800
@@ -57,8 +60,6 @@ let diagramDimensions = $state<{ width: number; height: number } | null>(
 let showLegend = $state(initialParams?.showLegend ?? false)
 let showBayList = $state(initialParams?.showBayList ?? false)
 let showIEDList = $state(initialParams?.showIEDList ?? false)
-
-let isPatternHelpDialogOpen = $state(false)
 
 let nextRowId = $state(1)
 
@@ -173,119 +174,78 @@ $effect(() => {
 </script>
 
 {#if pluginGlobalStore.xmlDocument}
-	<IedPatternHelpDialog bind:isOpen={isPatternHelpDialogOpen} />
 
 	<div class="diagram-configuration">
 		<div>Bay selection</div>
 		<DiagramWithBaySelector bind:selectedBays onchange={saveParameters} />
 		<div>Further details</div>
 		<div class="further-details-options">
-			<FormField>
-				<Checkbox bind:checked={showLegend} onchange={saveParameters} />
-				{#snippet label()}
-					Show legend
-				{/snippet}
-			</FormField>
-			<FormField>
-				<Checkbox
-					bind:checked={showBayList}
-					onchange={saveParameters}
-				/>
-				{#snippet label()}
-					Show list of bays
-				{/snippet}
-			</FormField>
-			<FormField>
-				<Checkbox
-					bind:checked={showIEDList}
-					onchange={saveParameters}
-				/>
-				{#snippet label()}
-					Show list of IEDs and IED details
-				{/snippet}
-			</FormField>
+			<div class="flex items-center gap-2">
+				<Checkbox.Root id="{id}-legend" checked={showLegend} onCheckedChange={(checked) => { showLegend = checked; saveParameters() }} />
+				<Label.Root for="{id}-legend">Show legend</Label.Root>
+			</div>
+			<div class="flex items-center gap-2">
+				<Checkbox.Root id="{id}-bay-list" checked={showBayList} onCheckedChange={(checked) => { showBayList = checked; saveParameters() }} />
+				<Label.Root for="{id}-bay-list">Show list of bays</Label.Root>
+			</div>
+			<div class="flex items-center gap-2">
+				<Checkbox.Root id="{id}-ied-list" checked={showIEDList} onCheckedChange={(checked) => { showIEDList = checked; saveParameters() }} />
+				<Label.Root for="{id}-ied-list">Show list of IEDs and IED details</Label.Root>
+			</div>
 		</div>
 
 		<div class="communication-matrix-header">
 			<div>Communication matrix</div>
-			<Tooltip text="Pattern Help">
-				<CustomIconButton
-					icon="help"
-					size="small"
-					onclick={() => (isPatternHelpDialogOpen = true)}
-				/>
-			</Tooltip>
+			<Button.Root variant="ghost" size="icon" class="size-8" aria-label="Pattern Help" title="Pattern Help" onclick={() => openDialog(IedPatternHelpDialog)}>
+				<CircleHelp />
+			</Button.Root>
 		</div>
 		<div class="communication-matrix">
 			{#each messageTypeRows as row (row.id)}
 				<div class="matrix-row">
-					<FormField>
-						<Checkbox
-							bind:checked={row.enabled}
-							onchange={saveParameters}
-						/>
-					</FormField>
+					<Checkbox.Root
+						checked={row.enabled}
+						aria-label="Enable filter row"
+						onCheckedChange={(checked) => { row.enabled = checked; saveParameters() }}
+					/>
 					<div class="row-fields">
-						<Select
-							bind:value={row.messageType}
-							label="Message Type"
-							variant="outlined"
-							disabled={!row.enabled}
-							onchange={saveParameters}
-						>
-							<Option value={MESSAGE_TYPE.GOOSE}>GOOSE</Option>
-							<Option value={MESSAGE_TYPE.MMS}>MMS</Option>
-							<Option value={MESSAGE_TYPE.SampledValues}
-								>SampledValues</Option
-							>
-							<Option value={MESSAGE_TYPE.Unknown}>Unknown</Option
-							>
-						</Select>
-						<Textfield
-							bind:value={row.sourceIEDPattern}
-							label="Source IED"
-							variant="outlined"
-							disabled={!row.enabled}
-							onchange={saveParameters}
-							placeholder="e.g., *PROT*"
-						/>
-						<Textfield
-							bind:value={row.targetIEDPattern}
-							label="Target IED"
-							variant="outlined"
-							disabled={!row.enabled}
-							onchange={saveParameters}
-							placeholder="e.g., *BAY*"
-						/>
+						<div class="message-type-field">
+							<Label.Root for="{id}-message-{row.id}">Message Type</Label.Root>
+							<select id="{id}-message-{row.id}" bind:value={row.messageType} disabled={!row.enabled} onchange={saveParameters}>
+								<option value={MESSAGE_TYPE.GOOSE}>GOOSE</option>
+								<option value={MESSAGE_TYPE.MMS}>MMS</option>
+								<option value={MESSAGE_TYPE.SampledValues}>SampledValues</option>
+								<option value={MESSAGE_TYPE.Unknown}>Unknown</option>
+							</select>
+						</div>
+						<div class="pattern-field">
+							<Label.Root for="{id}-source-{row.id}">Source IED</Label.Root>
+							<Input.Root id="{id}-source-{row.id}" bind:value={row.sourceIEDPattern} disabled={!row.enabled} onchange={saveParameters} placeholder="e.g., *PROT*" />
+						</div>
+						<div class="pattern-field">
+							<Label.Root for="{id}-target-{row.id}">Target IED</Label.Root>
+							<Input.Root id="{id}-target-{row.id}" bind:value={row.targetIEDPattern} disabled={!row.enabled} onchange={saveParameters} placeholder="e.g., *BAY*" />
+						</div>
 					</div>
 					{#if messageTypeRows.length > 1}
-						<span title="Remove row">
-							<CustomIconButton
-								icon="delete"
-								size="small"
-								onclick={() => removeMessageTypeRow(row.id)}
-							/>
-						</span>
+						<Button.Root variant="ghost" size="icon" aria-label="Remove row" title="Remove row" onclick={() => removeMessageTypeRow(row.id)}>
+							<Trash2 />
+						</Button.Root>
 					{/if}
 				</div>
 			{/each}
 			<div class="add-row-button">
-				<span title="Add filter row">
-					<CustomIconButton
-						icon="add"
-						size="small"
-						onclick={addMessageTypeRow}
-					/>
-				</span>
+				<Button.Root variant="ghost" size="icon" aria-label="Add filter row" title="Add filter row" onclick={addMessageTypeRow}>
+					<Plus />
+				</Button.Root>
 			</div>
 		</div>
 	</div>
 
 	<div class="communication-element">
-		<LegacyTheme>
-			<div class="communication-preview-wrapper" bind:this={htmlRoot}>
+			<div class="communication-preview-wrapper" style="background: hsl(var(--background, 39 45% 91%))" bind:this={htmlRoot}>
 				<TelemetryView
-					root={pluginGlobalStore.xmlDocument as unknown as Element}
+					root={pluginGlobalStore.xmlDocument.documentElement}
 					showSidebar={false}
 					selectedBays={selectedBays.size > 0
 						? selectedBays
@@ -297,7 +257,6 @@ $effect(() => {
 					onDiagramSizeCalculated={handleDiagramSizeCalculated}
 				/>
 			</div>
-		</LegacyTheme>
 	</div>
 {:else}
 	<NoXmlWarning />
@@ -352,16 +311,51 @@ $effect(() => {
 		align-items: center;
 	}
 
-	.row-fields :global(.mdc-text-field) {
+	.pattern-field {
 		min-width: 0;
 		flex: 1;
 	}
 
-	.row-fields :global(.mdc-select) {
+	.message-type-field {
 		min-width: 180px;
 		max-width: 180px;
 	}
 
+	.message-type-field, .pattern-field {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+	}
+
+	select {
+		height: 2.5rem;
+		width: 100%;
+		border: 1px solid hsl(var(--input));
+		border-radius: calc(var(--radius) - 2px);
+		background: hsl(var(--background));
+		padding: 0 0.75rem;
+		color: hsl(var(--foreground));
+	}
+
+	select:focus-visible {
+		outline: 2px solid hsl(var(--ring));
+		outline-offset: 2px;
+	}
+
+	select:disabled {
+		cursor: not-allowed;
+		opacity: 0.5;
+	}
+
+	@media (max-width: 700px) {
+		.row-fields {
+			flex-wrap: wrap;
+		}
+
+		.pattern-field {
+			min-width: 10rem;
+		}
+	}
 	.add-row-button {
 		display: flex;
 		justify-content: center;

@@ -1,7 +1,6 @@
 <script lang="ts">
-import { NetworkExplorer } from '@oscd-plugins/network-explorer/lib'
 import { pluginGlobalStore } from '@oscd-plugins/core-ui-svelte'
-import { LegacyTheme } from '@oscd-plugins/ui'
+import { NetworkExplorer } from '@oscd-plugins/network-explorer/lib'
 import NoXmlWarning from '../../no-xml-warning/no-xml-warning.svelte'
 import DiagramWithBaySelector from '../diagram-with-bay-selector.svelte'
 import type { NetworkElementParameters } from './types.network'
@@ -46,8 +45,7 @@ $effect(() => {
 {#if pluginGlobalStore.xmlDocument}
 	<div class="communication-element" bind:this={htmlRoot}>
 		<DiagramWithBaySelector bind:selectedBays onchange={saveParameters} />
-		<LegacyTheme>
-			<div class="network-preview-wrapper">
+			<div class="network-preview-wrapper" style="width: 100%; aspect-ratio: 3 / 2; background: hsl(var(--background, 39 45% 91%))">
 				<NetworkExplorer
 					doc={pluginGlobalStore.xmlDocument}
 					isOutsidePluginContext={true}
@@ -56,13 +54,18 @@ $effect(() => {
 						: undefined}
 				/>
 			</div>
-		</LegacyTheme>
 	</div>
 {:else}
 	<NoXmlWarning />
 {/if}
 
 <style>
+	.network-preview-wrapper {
+		--color-white: var(--oscd-theme-base3, #f9f7f1);
+		--color-cyan: var(--oscd-theme-primary, #2aa198);
+		--color-red: var(--oscd-theme-error, #b00020);
+	}
+
 	.network-preview-wrapper :global(*) {
 		pointer-events: none !important;
 	}

@@ -1,6 +1,10 @@
 <script lang="ts">
+import { Button } from '@oscd-plugins/core-ui-svelte'
+import ArrowDown from 'lucide-svelte/icons/arrow-down'
+import ArrowUp from 'lucide-svelte/icons/arrow-up'
+import Copy from 'lucide-svelte/icons/copy'
+import Trash2 from 'lucide-svelte/icons/trash-2'
 import { MOVE_BLOCK_DIRECTION } from '@/constants'
-import { CustomIconButton } from '@oscd-plugins/ui/src/components'
 
 interface Props {
 	//Prop
@@ -31,10 +35,16 @@ function deleteBlockElement() {
 
 <div class="element-wrapper">
     <div class="action-btns">
-        <CustomIconButton icon="content_copy" color="black" size="small" onclick={duplicateBlockElement}/>
-        <CustomIconButton icon="delete" color="black" size="small" onclick={deleteBlockElement}/>
-        <CustomIconButton icon="arrow_upward" color="black" size="small" onclick={() => moveBlockElement(MOVE_BLOCK_DIRECTION.UP)}/>
-        <CustomIconButton icon="arrow_downward" color="black" size="small" onclick={() => moveBlockElement(MOVE_BLOCK_DIRECTION.DOWN)}/>
+        {#each [
+            { label: 'Duplicate block', Icon: Copy, onclick: duplicateBlockElement },
+            { label: 'Delete block', Icon: Trash2, onclick: deleteBlockElement },
+            { label: 'Move block up', Icon: ArrowUp, onclick: () => moveBlockElement(MOVE_BLOCK_DIRECTION.UP) },
+            { label: 'Move block down', Icon: ArrowDown, onclick: () => moveBlockElement(MOVE_BLOCK_DIRECTION.DOWN) }
+        ] as action (action.label)}
+            <Button.Root variant="ghost" size="icon" class="size-8" aria-label={action.label} onclick={action.onclick}>
+                <action.Icon />
+            </Button.Root>
+        {/each}
     </div>
     {@render children?.()}
 </div>
@@ -47,13 +57,14 @@ function deleteBlockElement() {
         padding: 0 0 .5rem 1rem;
 
         &:hover{
-            border-color: var(--mdc-theme-secondary);
+            border-color: hsl(var(--secondary));
             transition: .25s all ease;
             background-color: #f5f5f5;
 
 
             .action-btns{
-                visibility: visible;
+                opacity: 1;
+                pointer-events: auto;
                 transition: .25s all ease;
 
             }
@@ -65,7 +76,13 @@ function deleteBlockElement() {
     .action-btns{
         display: flex;
         justify-content: flex-end;
-        visibility: hidden;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .element-wrapper:focus-within .action-btns{
+        opacity: 1;
+        pointer-events: auto;
     }
 
 </style>

@@ -15,12 +15,13 @@
 // TYPES
 import type { Plugin } from '@oscd-plugins/core-api/plugin/v1'
 // CORE
-import { initPlugin } from '@oscd-plugins/core-ui-svelte'
-import { MaterialTheme } from '@oscd-plugins/ui'
+import {
+	DialogWorkaround,
+	initPlugin,
+	pluginGlobalStore
+} from '@oscd-plugins/core-ui-svelte'
 // PACKAGE
 import jsonPackage from '../package.json'
-
-import { pluginGlobalStore } from '@oscd-plugins/core-ui-svelte'
 
 import { docTemplatesStore } from './stores'
 
@@ -31,7 +32,7 @@ const {
 	doc,
 	docName,
 	editCount,
-  editor,
+	editor,
 	isCustomInstance
 }: Plugin.CustomComponentsProps = $props()
 
@@ -61,7 +62,6 @@ $effect(() => {
   data-plugin-name={jsonPackage.name}
   data-plugin-version={jsonPackage.version}
 >
-  <MaterialTheme pluginType="editor">
     <auto-doc class="auto-doc">
       {#if hasRunInit && pluginGlobalStore.xmlDocument}
         <ViewNavigator></ViewNavigator>
@@ -71,7 +71,7 @@ $effect(() => {
         </div>
       {/if}
     </auto-doc>
-  </MaterialTheme>
+  <DialogWorkaround />
 </main>
 
 <style lang="scss">
@@ -82,6 +82,7 @@ $effect(() => {
    .auto-doc {
     min-height: var(--plugin-container-height);
     display: block;
+    background-color: var(--mdc-theme-surface, hsl(var(--card)));
   }
 
   .file-missing {
@@ -96,7 +97,7 @@ $effect(() => {
     justify-content: space-between;
     padding: 0.25rem 2rem;
     width: 100%;
-    background-color: var(--mdc-theme-error);
+    background-color: hsl(var(--destructive));
     color: white;
     position: fixed;
     top: var(--header-height);

@@ -1,19 +1,15 @@
 <script lang="ts">
-import Button, { Label } from '@smui/button'
-import Dialog, { Title, Content, Actions } from '@smui/dialog'
+import { Button } from '@oscd-plugins/core-ui-svelte'
 import type { InvalditiesReport } from '@/stores'
+import { closeDialog } from './open-dialog'
 
 interface Props {
-	isOpen?: boolean
 	reports?: InvalditiesReport[]
-	onConfirm?: () => void
+	/** Shows "Generate anyway"; the caller generates when the dialog resolves with `'confirm'`. */
+	canConfirm?: boolean
 }
 
-let {
-	isOpen = $bindable(false),
-	reports = [],
-	onConfirm = undefined
-}: Props = $props()
+let { reports = [], canConfirm = false }: Props = $props()
 
 function groupReports(reports: InvalditiesReport[]) {
 	const named = new Map<string, Map<string, number>>()
@@ -59,13 +55,12 @@ function reportsToText(reports: InvalditiesReport[]): string {
 let reportsAsText = $derived(reportsToText(reports))
 </script>
 
-<Dialog
-    bind:open={isOpen}
+<section
     aria-labelledby="invalidities-report-dialog-title"
     aria-describedby="invalidities-report-dialog-content"
 >
-    <Title id="invalidities-report-dialog-title">Signal List Warnings</Title>
-    <Content id="invalidities-report-dialog-content">
+    <h2 id="invalidities-report-dialog-title" class="mb-4 text-lg font-semibold">Signal List Warnings</h2>
+    <div id="invalidities-report-dialog-content" class="text-sm">
         <p>The following issues were found while processing the signal list:</p>
         <textarea
             readonly
@@ -74,25 +69,16 @@ let reportsAsText = $derived(reportsToText(reports))
             aria-label="Invalidities report — select all and copy with Ctrl+A / Cmd+A"
         ></textarea>
         <p class="copy-hint">Select all with Ctrl+A (or Cmd+A) to copy.</p>
-    </Content>
-    <Actions>
-        {#if onConfirm}
-            <Button action="close">
-                <Label>Cancel</Label>
-            </Button>
-            <Button
-                action="close"
-                onclick={onConfirm}
-            >
-                <Label>Generate anyway</Label>
-            </Button>
+    </div>
+    <div class="mt-4 flex justify-end gap-2">
+        {#if canConfirm}
+            <Button.Root variant="ghost" onclick={() => closeDialog('cancel')}>Cancel</Button.Root>
+            <Button.Root onclick={() => closeDialog('confirm')}>Generate anyway</Button.Root>
         {:else}
-            <Button action="close">
-                <Label>Close</Label>
-            </Button>
+            <Button.Root onclick={() => closeDialog('cancel')}>Close</Button.Root>
         {/if}
-    </Actions>
-</Dialog>
+    </div>
+</section>
 
 <style>
     .reports-textarea {
