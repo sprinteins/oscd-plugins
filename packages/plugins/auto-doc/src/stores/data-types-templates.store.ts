@@ -6,7 +6,7 @@ import { get, writable } from 'svelte/store'
 
 //==== STATE
 const rootElement = writable<DataTypeTemplates.RootElement | null>(null)
-const subElements = writable<DataTypeTemplates.SubElements>()
+const subElements = writable<DataTypeTemplates.TypeElements>()
 
 //==== PRIVATE ACTIONS
 
@@ -20,7 +20,7 @@ function setRootElement(newXmlDocument: Element) {
 function setSubElements(newXmlDocument: Element) {
 	const autoDoc = new DataTypeTemplatesService(newXmlDocument)
 
-	const newSubElements = autoDoc.findTypeDesignerElements({
+	const newSubElements = autoDoc.findTypeElements({
 		root: get(rootElement)?.element
 	})
 

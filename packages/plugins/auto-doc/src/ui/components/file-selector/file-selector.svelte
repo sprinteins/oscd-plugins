@@ -6,13 +6,15 @@
 
     export const accept = '.scd'
     export function open() {
+        if (!input) throw new Error('File selector is not available')
         input.click()
     }
 
-    let input: HTMLInputElement = $state()
+    let input = $state<HTMLInputElement>()
 
     function onChange(e: Event) {
-        const files = (e.target as HTMLInputElement).files
+        const fileInput = e.currentTarget as HTMLInputElement
+        const files = fileInput.files
         const file = files ? files.item(0) : null
 
         if (!file) {
@@ -21,7 +23,7 @@
 
         onchange(file)
 
-        input.value = ''
+        fileInput.value = ''
     }
 </script>
 

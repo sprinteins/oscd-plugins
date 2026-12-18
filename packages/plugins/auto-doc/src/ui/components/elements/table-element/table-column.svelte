@@ -1,5 +1,5 @@
 <script lang="ts">
-import Textfield from '@smui/textfield'
+import { Input } from '@oscd-plugins/core-ui-svelte'
 
 import { debounce } from '@/utils'
 
@@ -23,8 +23,9 @@ const ONE_SECOND_IN_MS = 1000
 
 const debounceUserInput = debounce(handleInputChange, ONE_SECOND_IN_MS)
 
-function getCellStyle(row: number) {
-	return row === 0 ? 'filled' : 'outlined'
+// The first row is the header row.
+function getCellClass(row: number) {
+	return row === 0 ? 'bg-muted font-medium' : ''
 }
 
 function handleFocus(row: number) {
@@ -39,13 +40,14 @@ function handleInputChange(row: number, value: string) {
 
 <div class="table-column">
     {#each { length: rows } as _, row}
-        <Textfield
+        <Input.Root
             bind:value={data[row]}
-            variant={getCellStyle(row)}
+            class={getCellClass(row)}
+            aria-label={`Table cell column ${columnIndex + 1}, row ${row + 1}`}
             onfocus={() => handleFocus(row)}
-            oninput= {e => debounceUserInput(row, e.target.value)}
-        >
-        </Textfield>
+            oninput={(e: Event & { currentTarget: HTMLInputElement }) =>
+                debounceUserInput(row, e.currentTarget.value)}
+        />
     {/each}
 </div>
 

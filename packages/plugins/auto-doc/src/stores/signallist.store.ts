@@ -9,11 +9,11 @@ import type {
 	MessagePublisher,
 	MessagePublisherFilter,
 	MessageSubscriberFilter,
-	PdfRowStructure
+	PdfRowStructure,
+	SignalRow
 } from './signallist.store.d'
 
 import { MESSAGE_PUBLISHER } from '@/constants'
-import type { SignalRow } from '@/ui/components/elements/signal-list-element/types.signal-list'
 import {
 	queryDataSetForControl,
 	queryDataTypeLeaf,
@@ -657,26 +657,24 @@ function getValueFromNestedProperty(
 	publisher: MessagePublisher,
 	key: keyof MessagePublisherFilter
 ): string {
-	const keyMap: Partial<Record<keyof MessagePublisherFilter, string>> = {
-		LogicalNodeIEDName: 'logicalNodeInformation.IEDName',
-		LogicalDeviceInstance: 'logicalNodeInformation.LogicalDeviceInstance',
-		LogicalNodePrefix: 'logicalNodeInformation.LogicalNodePrefix',
-		LogicalNodeClass: 'logicalNodeInformation.LogicalNodeClass',
-		LogicalNodeInstance: 'logicalNodeInformation.LogicalNodeInstance',
-		LogicalNodeType: 'logicalNodeInformation.LogicalNodeType',
-		DataObjectName: 'dataObjectInformation.DataObjectName',
-		DataAttributeName: 'dataObjectInformation.DataAttributeName',
-		CommonDataClass: 'dataObjectInformation.CommonDataClass',
-		AttributeType: 'dataObjectInformation.AttributeType',
-		FunctionalConstraint: 'dataObjectInformation.FunctionalConstraint'
+	switch (key) {
+		case 'LogicalNodeIEDName':
+			return publisher.logicalNodeInformation.IEDName
+		case 'LogicalDeviceInstance':
+		case 'LogicalNodePrefix':
+		case 'LogicalNodeClass':
+		case 'LogicalNodeInstance':
+		case 'LogicalNodeType':
+			return publisher.logicalNodeInformation[key]
+		case 'DataObjectName':
+		case 'DataAttributeName':
+		case 'CommonDataClass':
+		case 'AttributeType':
+		case 'FunctionalConstraint':
+			return publisher.dataObjectInformation[key]
+		default:
+			return publisher[key]
 	}
-
-	const path = keyMap[key] || key
-
-	const value: string = path
-		.split('.')
-		.reduce((pub, k) => (pub ? pub[k] : ''), publisher) as unknown as string
-	return value
 }
 
 function doesIncludeSignalType(searchKey: string) {

@@ -1,21 +1,11 @@
 <script lang="ts">
-import Button, { Label } from '@smui/button'
-import Dialog, { Title, Content, Actions } from '@smui/dialog'
-
-interface Props {
-	isOpen?: boolean
-}
-
-let { isOpen = $bindable(false) }: Props = $props()
+import { Button } from '@oscd-plugins/core-ui-svelte'
+import { closeDialog } from './open-dialog'
 </script>
 
-<Dialog
-    bind:open={isOpen}
-    aria-labeledby="placeholder-help-dialog-title"
-    aria-describedby="placeholder-help-dialog-content"
->
-    <Title id="placeholder-help-dialog-title">XPath Help</Title>
-    <Content id="placeholder-help-dialog-content">
+<section class="help-dialog" aria-labelledby="placeholder-help-dialog-title" aria-describedby="placeholder-help-dialog-content">
+    <h2 id="placeholder-help-dialog-title" class="mb-4 text-lg font-semibold">XPath Help</h2>
+    <div id="placeholder-help-dialog-content" class="text-sm">
         Placeholders are created by placing XPath expressions within two curly braces:<br><br>
         <code>
             //default:Name[index]/@attribute
@@ -52,13 +42,11 @@ let { isOpen = $bindable(false) }: Props = $props()
                 <code>//default:LNode[@iedName="NWHEI_C1_Q01_MU1"]</code>
             </li>
         </ul>
-        <Actions>
-            <Button>
-                <Label>Got it</Label>
-            </Button>
-        </Actions>
-    </Content>
-</Dialog>
+    </div>
+    <div class="mt-4 flex justify-end">
+        <Button.Root onclick={() => closeDialog('confirm')}>Got it</Button.Root>
+    </div>
+</section>
 
 <style>
     code {
@@ -72,6 +60,9 @@ let { isOpen = $bindable(false) }: Props = $props()
     }
 
     ul {
+        list-style: disc;
+        margin: 0.5rem 0;
+        padding-left: 1.25rem;
         display: flex;
         flex-direction: column;
         gap: 0.25rem;

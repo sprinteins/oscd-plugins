@@ -1,5 +1,5 @@
 <script lang="ts">
-import Checkbox from '@smui/checkbox'
+import { Checkbox } from '@oscd-plugins/core-ui-svelte'
 
 import { Columns, SignalType } from '@/stores/'
 import type { SignalRow as SignalRowType } from '@/stores/signallist.store.d'
@@ -84,7 +84,7 @@ function isContentNotEmpty() {
 function updateSignalRow(
 	index: number,
 	key: keyof SignalRowType,
-	value: string
+	value: string | boolean
 ) {
 	let row = mergedColsAndMessages[index]
 	row[key] = value as unknown as never
@@ -146,7 +146,12 @@ function isInColumnsZone(index: number): boolean {
 	<div class="header">
 		<div class="controls-column">
 			<div></div>
-			<Checkbox checked={areAllCheckboxesSelected} oninput={e => toggleAllCheckboxes(e.target.checked)} />
+			<Checkbox.Root
+				class="justify-self-center"
+				aria-label="Select all signals"
+				checked={areAllCheckboxesSelected}
+				onCheckedChange={toggleAllCheckboxes}
+			/>
 		</div>
 		<small>Choose the columns you want to display and rename if needed</small>
 		<small>Use the filter to limit the content of the columns to certain values</small>

@@ -367,30 +367,6 @@ importers:
       '@oscd-plugins/network-explorer':
         specifier: workspace:^
         version: link:../network-explorer
-      '@smui/button':
-        specifier: 8.0.3
-        version: 8.0.3
-      '@smui/checkbox':
-        specifier: ^8.0.3
-        version: 8.0.3
-      '@smui/data-table':
-        specifier: ^8.0.3
-        version: 8.0.3
-      '@smui/dialog':
-        specifier: 8.0.3
-        version: 8.0.3
-      '@smui/icon-button':
-        specifier: ^8.0.3
-        version: 8.0.3
-      '@smui/list':
-        specifier: ^8.0.3
-        version: 8.0.3
-      '@smui/menu':
-        specifier: ^8.0.3
-        version: 8.0.3
-      '@smui/textfield':
-        specifier: ^8.0.3
-        version: 8.0.3
       '@tiptap/core':
         specifier: ^2.11.5
         version: 2.27.3(@tiptap/pm@2.27.3)
@@ -415,6 +391,9 @@ importers:
       jspdf-autotable:
         specifier: ^3.8.4
         version: 3.8.4(jspdf@2.5.2)
+      lucide-svelte:
+        specifier: ^0.474.0
+        version: 0.474.0(svelte@5.59.2)
       uuid:
         specifier: ^10.0.0
         version: 10.0.0
@@ -422,6 +401,9 @@ importers:
         specifier: ^1.6.2
         version: 1.6.2
     devDependencies:
+      '@openscd/oscd-editor':
+        specifier: ^1.8.0
+        version: 1.8.0
       '@oscd-plugins/core':
         specifier: workspace:^
         version: link:../../core/legacy
@@ -434,18 +416,6 @@ importers:
       '@oscd-plugins/core-ui-svelte':
         specifier: workspace:^
         version: link:../../core/ui-svelte
-      '@oscd-plugins/ui':
-        specifier: workspace:^
-        version: link:../../ui
-      '@smui/form-field':
-        specifier: ^8.0.3
-        version: 8.0.3
-      '@smui/radio':
-        specifier: ^8.0.3
-        version: 8.0.3
-      '@smui/select':
-        specifier: 8.0.0-beta.3
-        version: 8.0.0-beta.3
       '@sveltejs/vite-plugin-svelte':
         specifier: ^5.0.3
         version: 5.1.1(supports-color@8.1.1)(svelte@5.59.2)(vite@6.1.0(@types/node@26.6.11)(jiti@1.21.7)(sass@1.108.2))
@@ -455,6 +425,9 @@ importers:
       '@types/uuid':
         specifier: ^10.0.0
         version: 10.0.0
+      '@types/zipcelx':
+        specifier: ^1.5.2
+        version: 1.5.2
       autoprefixer:
         specifier: ^10.4.20
         version: 10.7.0(postcss@8.5.33)
@@ -3406,6 +3379,9 @@ packages:
 
   '@types/yauzl@2.10.3':
     resolution: {integrity: sha512-oJoftv0LSuaDZE3Le4DbKX+KS9G36NzOeSap90UIK0yMA/NhKJhqlSGtNDORNRaIbQfzjXDrQa0ytJ6mNRGz/Q==}
+
+  '@types/zipcelx@1.5.2':
+    resolution: {integrity: sha512-pmQ/HnRuarBibRY3GMavJN3za2bmyr3Fa4/omQigwVzz9hixdSR3J9E1ZOHt6OGGi0SgGgOWkBUtdwuwgQqX+w==}
 
   '@typeschema/class-validator@0.3.0':
     resolution: {integrity: sha512-OJSFeZDIQ8EK1HTljKLT5CItM2wsbgczLN8tMEfz3I1Lmhc5TBfkZ0eikFzUC16tI3d1Nag7um6TfCgp2I2Bww==}
@@ -10492,6 +10468,8 @@ snapshots:
     dependencies:
       '@types/node': 22.20.7
     optional: true
+
+  '@types/zipcelx@1.5.2': {}
 
   '@typeschema/class-validator@0.3.0(@types/json-schema@7.0.15)(class-validator@0.14.4)':
     dependencies:

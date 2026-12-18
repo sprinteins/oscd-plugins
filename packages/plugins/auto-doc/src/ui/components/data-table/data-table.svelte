@@ -1,8 +1,11 @@
 <script lang="ts">
+import { Button, Table } from '@oscd-plugins/core-ui-svelte'
+import Copy from 'lucide-svelte/icons/copy'
+import Download from 'lucide-svelte/icons/download'
+import Pencil from 'lucide-svelte/icons/pencil'
+import Trash2 from 'lucide-svelte/icons/trash-2'
 import { Tooltip, Truncate } from '@/ui/components'
 import type { Template } from '@/ui/components/views/template-overview/types.template-overview'
-import { CustomIconButton } from '@oscd-plugins/ui/src/components'
-import DataTable, { Head, Body, Row, Cell } from '@smui/data-table'
 
 interface Props {
 	allTemplates: Template[]
@@ -57,110 +60,79 @@ function getDD_MM_YYYYFromDate(date: Date): string {
 
 
 
-<div class="table-container">   
+{#snippet actionButton(label: string, Icon: typeof Pencil, onclick: () => void)}
+    <Button.Root variant="ghost" size="icon" class="size-8" aria-label={label} {onclick}>
+        <Icon />
+    </Button.Root>
+{/snippet}
+
+<div class="table-container">
     {#if allTemplates.length === 0}
         <div>There are currently no templates available</div>
     {:else}
-    <DataTable>
-        <Head>
-            <Row>
-            <!-- <Cell checkbox>
-                <Checkbox />
-            </Cell> -->
-            <Cell class="big">Name</Cell>
-            <Cell>Last Edited</Cell>
-            <Cell>Description</Cell>
-            <Cell></Cell>
-            </Row>
-        </Head>
-        <Body>
-            {#each allTemplates as template}
-                <Row>
-                    <!-- <Cell checkbox>
-                        <Checkbox
-                            bind:group={selectedTemplates}
-                            value={template}
-                            valueKey={template.name}
-                        />
-                    </Cell> -->
-                    <Cell>
-                        <Truncate text={template.name} maxChars={40} tooltipPosition="top"/>
-                    </Cell>
-                    <Cell>{formatDate(template.lastEdited)}</Cell>
-                    <Cell>
-                        <Truncate text={template.description} maxChars={100} tooltipPosition="top"/>
-                    </Cell>
-                    <Cell>
-                    <div class="action-btns center-action-btns">
-                        <Tooltip text="Edit" position="right" isPositionModified={true}>
-                            <CustomIconButton icon="edit" color="black" size="small" onclick={()=>{editTemplate(template.id)}}/>
-                        </Tooltip>
-                        <Tooltip text="Delete" position="left" isPositionModified={true}>
-                            <CustomIconButton icon="delete" color="black" size="small" onclick={()=>{deleteTemplate(template.id)}}/>
-                        </Tooltip>
-                        <Tooltip text="Duplicate" position="left" isPositionModified={true}>
-                            <CustomIconButton icon="content_copy" color="black" size="small" onclick={()=>{duplicateTemplate(template.id)}}/>
-                        </Tooltip>
-                        <!-- ! &nbsp; - No-Break Space. Verhindert den Umbruch des Tooltips. Wenn nicht verwendet, wird das zweite Wort vom Border der Zeile(Spalte) abgeschnitten. -->
-                        <Tooltip text="Generate&nbsp;Document" position="left" isPositionModified={true}>
-                            <CustomIconButton icon="download" color="black" size="small" onclick={()=>{downloadTemplate(template.id)}}/>
-                        </Tooltip>
-                    </div>
-                    </Cell>
-                </Row>
-            {/each}
-        </Body>
-    </DataTable>
-{/if}  
+    <div class="table-card rounded-lg border border-border">
+        <Table.Root>
+            <Table.Header>
+                <Table.Row>
+                    <Table.Head class="w-1/4">Name</Table.Head>
+                    <Table.Head class="w-[15%]">Last Edited</Table.Head>
+                    <Table.Head class="w-2/5">Description</Table.Head>
+                    <Table.Head><span class="sr-only">Actions</span></Table.Head>
+                </Table.Row>
+            </Table.Header>
+            <Table.Body>
+                {#each allTemplates as template (template.id)}
+                    <Table.Row>
+                        <Table.Cell>
+                            <Truncate text={template.name} maxChars={40} tooltipPosition="top"/>
+                        </Table.Cell>
+                        <Table.Cell>{formatDate(template.lastEdited)}</Table.Cell>
+                        <Table.Cell>
+                            <Truncate text={template.description} maxChars={100} tooltipPosition="top"/>
+                        </Table.Cell>
+                        <Table.Cell>
+                        <div class="action-btns">
+                            <Tooltip text="Edit" position="right" isPositionModified={true}>
+                                {@render actionButton('Edit', Pencil, () => editTemplate(template.id))}
+                            </Tooltip>
+                            <Tooltip text="Delete" position="left" isPositionModified={true}>
+                                {@render actionButton('Delete', Trash2, () => deleteTemplate(template.id))}
+                            </Tooltip>
+                            <Tooltip text="Duplicate" position="left" isPositionModified={true}>
+                                {@render actionButton('Duplicate', Copy, () => duplicateTemplate(template.id))}
+                            </Tooltip>
+                            <!-- ! &nbsp; - No-Break Space. Verhindert den Umbruch des Tooltips. Wenn nicht verwendet, wird das zweite Wort vom Border der Zeile(Spalte) abgeschnitten. -->
+                            <Tooltip text="Generate&nbsp;Document" position="left" isPositionModified={true}>
+                                {@render actionButton('Generate Document', Download, () => downloadTemplate(template.id))}
+                            </Tooltip>
+                        </div>
+                        </Table.Cell>
+                    </Table.Row>
+                {/each}
+            </Table.Body>
+        </Table.Root>
+    </div>
+{/if}
 </div>
 
 <style lang="scss">
-    .table-container{
+    .table-container {
        width: 100%;
        display: flex;
        flex-direction: column;
        align-items: center;
     }
-    .center-action-btns {
-        padding-top: 0.5rem;
+    .table-card {
+        width: 95%;
+        background-color: white;
+        overflow: visible;
     }
-    .table-container{
-
-        & :global(.mdc-data-table){
-            width: 95%;
-        }
-        & :global(.mdc-data-table__table-container),
-        :global(.mdc-data-table__header-cell)
-        {
-            background-color: rgba(255,255,255);
-        }
-
-        & :global(.mdc-data-table__header-cell){
-
-            &:nth-child(1){
-                width: 1%;
-            }
-            &:nth-child(2){
-                width: 25%;
-            }
-            &:nth-child(3){
-                width: 15%;
-            }
-            &:nth-child(4){
-                width: 40%;
-            }
-            &:last-child{
-                width: 1%;
-            }
-        }
-
-        & :global(.mdc-data-table__table-container),
-         :global(.mdc-data-table){
-            border-radius: 10px;
-        }
-
-        & :global(.mdc-data-table__cell){
-            overflow-y: visible;
-        }
+    .table-card :global(div:has(> table)) {
+        overflow: visible;
+    }
+    .action-btns {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.25rem;
     }
 </style>

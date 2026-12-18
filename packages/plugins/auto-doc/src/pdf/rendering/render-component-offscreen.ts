@@ -1,9 +1,10 @@
-import { unmount, mount } from 'svelte'
-import { renderPngFromHtml } from './render-png-from-html'
+import { mount, unmount } from 'svelte'
 import type CommunicationElement from '@/ui/components/elements/communication-element/communication-element.svelte'
-import type NetworkElement from '@/ui/components/elements/network-element/network-element.svelte'
+import NetworkElement from '@/ui/components/elements/network-element/network-element.svelte'
+import { renderPngFromHtml } from './render-png-from-html'
 
 const DEFAULT_RENDERING_WIDTH = '2400px'
+const NETWORK_RENDERING_WIDTH = '800px'
 const DEFAULT_RENDERING_HEIGHT = '1600px'
 const COMMUNICATION_ELEMENT_CLASS = 'communication-preview-wrapper'
 const NETWORK_ELEMENT_CLASS = 'network-preview-wrapper'
@@ -17,12 +18,14 @@ interface RenderContext {
 	componentInstance: ReturnType<typeof mount> | null
 }
 
-function createOffscreenContainer(): HTMLElement {
+function createOffscreenContainer(isNetwork: boolean): HTMLElement {
 	const container = document.createElement('div')
 	container.style.position = 'absolute'
 	container.style.left = '-9999px'
 	container.style.top = '-9999px'
-	container.style.width = DEFAULT_RENDERING_WIDTH
+	container.style.width = isNetwork
+		? NETWORK_RENDERING_WIDTH
+		: DEFAULT_RENDERING_WIDTH
 	container.style.height = DEFAULT_RENDERING_HEIGHT
 	document.body.appendChild(container)
 	return container
@@ -88,6 +91,7 @@ function findTargetElement(container: HTMLElement): HTMLElement {
 async function captureAsBase64(element: HTMLElement): Promise<string> {
 	const pngBase64 = await renderPngFromHtml({
 		element,
+		backgroundColor: getComputedStyle(element).backgroundColor,
 		pixelRatio: PIXEL_RATIO,
 		quality: QUALITY
 	})
@@ -114,7 +118,7 @@ export async function renderComponentOffscreen(
 	props: Record<string, unknown>
 ): Promise<string> {
 	const context: RenderContext = {
-		container: createOffscreenContainer(),
+		container: createOffscreenContainer(component === NetworkElement),
 		componentInstance: null
 	}
 
