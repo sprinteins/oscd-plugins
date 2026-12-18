@@ -15,7 +15,8 @@
 		"//====== SVELTE ======//": "",
 		"check": "svelte-check --tsconfig ./tsconfig.json && tsc -p tsconfig.node.json",
 		"//====== TEST ======//": "",
-		"test": "vitest"
+		"test": "vitest",
+		"test:browser": "vitest --config vitest.browser.config.ts"
 	},
 	"files": [
 		"dist"
@@ -51,6 +52,7 @@
 		"@tsconfig/svelte": "^5.0.4",
 		"@types/uuid": "^10.0.0",
 		"@types/zipcelx": "^1.5.2",
+		"@vitest/browser": "^3.2.7",
 		"autoprefixer": "^10.4.20",
 		"concurrently": "^7.6.0",
 		"html-to-image": "1.11.11",
