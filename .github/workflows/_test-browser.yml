@@ -26,7 +26,6 @@ jobs:
       - name: Install package dependencies
         run: pnpm run ${{ inputs.package-name }}:install
 
-      # Playwright recommends installing instead of caching browsers in CI.
       - name: Install Playwright Chromium
         run: pnpm --dir packages/plugins/${{ inputs.package-name }} exec playwright install --with-deps --only-shell chromium
 
