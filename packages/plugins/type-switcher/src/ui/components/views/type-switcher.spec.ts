@@ -46,6 +46,18 @@ describe('GIVEN an SCD with duplicate types and usages', () => {
 		)
 	}
 
+	function visibleGroupCards(): HTMLElement[] {
+		const names = [
+			'ln-a, ln-b',
+			'do-a, do-b, do-c',
+			'da-a, da-b',
+			'enum-a, enum-b'
+		]
+		return names
+			.map((name) => screen.queryByRole('button', { name }))
+			.filter((card): card is HTMLElement => card !== null)
+	}
+
 	it('WHEN duplicates are loaded THEN all four categories and their groups are shown', () => {
 		for (const label of [
 			'LN Type (1)',
@@ -56,16 +68,14 @@ describe('GIVEN an SCD with duplicate types and usages', () => {
 			expect(screen.getByText(label)).toBeTruthy()
 		}
 
-		expect(
-			screen
-				.getAllByTestId(/^card_/)
-				.map((card) => card.getAttribute('title'))
-		).toEqual([
-			'ln-a\nln-b',
-			'do-a\ndo-b\ndo-c',
-			'da-a\nda-b',
-			'enum-a\nenum-b'
-		])
+		for (const name of [
+			'ln-a, ln-b',
+			'do-a, do-b, do-c',
+			'da-a, da-b',
+			'enum-a, enum-b'
+		]) {
+			expect(screen.getByRole('button', { name })).toBeTruthy()
+		}
 		expect(
 			screen.getByRole<HTMLButtonElement>('button', { name: 'Switch' })
 				.disabled
@@ -75,9 +85,11 @@ describe('GIVEN an SCD with duplicate types and usages', () => {
 	it('WHEN the category filter changes THEN stale group details and affected nodes are cleared', async () => {
 		await user.click(screen.getByText('DO Type (1)'))
 		await waitFor(() => {
-			expect(screen.getAllByTestId(/^card_/)).toHaveLength(1)
+			expect(visibleGroupCards()).toHaveLength(1)
 		})
-		await user.click(screen.getByTestId('card_0'))
+		await user.click(
+			screen.getByRole('button', { name: 'do-a, do-b, do-c' })
+		)
 		await user.click(screen.getByRole('checkbox', { name: 'do-a' }))
 
 		expect(
@@ -89,7 +101,7 @@ describe('GIVEN an SCD with duplicate types and usages', () => {
 		await user.click(screen.getByText('DO Type (1)'))
 
 		await waitFor(() => {
-			expect(screen.getAllByTestId(/^card_/)).toHaveLength(1)
+			expect(visibleGroupCards()).toHaveLength(1)
 			expect(screen.queryByRole('checkbox', { name: 'do-a' })).toBeNull()
 			expect(
 				within(panel('Affected Nodes')).queryAllByRole('listitem')
@@ -97,17 +109,41 @@ describe('GIVEN an SCD with duplicate types and usages', () => {
 			expect(within(panel('Structure')).queryByText('stVal')).toBeNull()
 		})
 
-		await user.click(screen.getByTestId('card_0'))
+		await user.click(screen.getByRole('button', { name: 'enum-a, enum-b' }))
 		expect(within(panel('Structure')).getByText('Open')).toBeTruthy()
 		expect(within(panel('Structure')).getByText('EnumVal')).toBeTruthy()
+
+		await user.click(screen.getByText('Enum Type (1)'))
+		await waitFor(() => {
+			expect(visibleGroupCards()).toHaveLength(4)
+		})
+	})
+
+	it('WHEN previewed sources include Select All THEN all affected nodes are listed', async () => {
+		await user.click(screen.getByText('DO Type (1)'))
+		await waitFor(() => {
+			expect(visibleGroupCards()).toHaveLength(1)
+		})
+		await user.click(
+			screen.getByRole('button', { name: 'do-a, do-b, do-c' })
+		)
+		await user.click(screen.getByRole('checkbox', { name: 'Select All' }))
+
+		for (const name of ['ln-a', 'ln-b', 'ln-uses']) {
+			expect(
+				within(panel('Affected Nodes')).getAllByText(name).length
+			).toBeGreaterThan(0)
+		}
 	})
 
 	it('WHEN the document changes and the selected category count becomes zero THEN stale results are removed', async () => {
 		await user.click(screen.getByText('DO Type (1)'))
 		await waitFor(() => {
-			expect(screen.getAllByTestId(/^card_/)).toHaveLength(1)
+			expect(visibleGroupCards()).toHaveLength(1)
 		})
-		await user.click(screen.getByTestId('card_0'))
+		await user.click(
+			screen.getByRole('button', { name: 'do-a, do-b, do-c' })
+		)
 		await user.click(screen.getByRole('checkbox', { name: 'do-a' }))
 
 		const empty = new DOMParser().parseFromString(
@@ -117,19 +153,48 @@ describe('GIVEN an SCD with duplicate types and usages', () => {
 		await setDocument(empty.documentElement)
 		await screen.findByText('DO Type (0)')
 
-		expect(screen.queryAllByTestId(/^card_/)).toHaveLength(0)
+		expect(visibleGroupCards()).toHaveLength(0)
 		expect(screen.queryByRole('checkbox', { name: 'do-a' })).toBeNull()
 		expect(
 			within(panel('Affected Nodes')).queryAllByRole('listitem')
 		).toHaveLength(0)
 	})
 
+	it('WHEN the document is replaced THEN the new document duplicates are displayed', async () => {
+		const replacement = new DOMParser().parseFromString(
+			`
+				<SCL xmlns="http://www.iec.ch/61850/2003/SCL">
+					<DataTypeTemplates>
+						<LNodeType id="ln-x" lnClass="XCBR">
+							<DO name="Pos" type="do-x" />
+						</LNodeType>
+						<LNodeType id="ln-y" lnClass="XCBR">
+							<DO name="Pos" type="do-x" />
+						</LNodeType>
+						<DOType id="do-x" cdc="SPS">
+							<DA name="stVal" bType="BOOLEAN" fc="ST" />
+						</DOType>
+					</DataTypeTemplates>
+				</SCL>
+			`,
+			'application/xml'
+		)
+
+		await setDocument(replacement.documentElement)
+		await screen.findByRole('button', { name: 'ln-x, ln-y' })
+		expect(
+			screen.queryByRole('button', { name: 'do-a, do-b, do-c' })
+		).toBeNull()
+	})
+
 	it('WHEN a duplicate DO type is switched THEN it emits replacements and shows success feedback', async () => {
 		await user.click(screen.getByText('DO Type (1)'))
 		await waitFor(() => {
-			expect(screen.getAllByTestId(/^card_/)).toHaveLength(1)
+			expect(visibleGroupCards()).toHaveLength(1)
 		})
-		await user.click(screen.getByTestId('card_0'))
+		await user.click(
+			screen.getByRole('button', { name: 'do-a, do-b, do-c' })
+		)
 		await user.click(screen.getByRole('checkbox', { name: 'do-a' }))
 
 		for (const name of ['ln-a', 'ln-b', 'ln-uses']) {
@@ -164,5 +229,13 @@ it('GIVEN no document WHEN the view is initialized THEN no duplicate groups are 
 	render(TypeSwitcher, {})
 
 	expect(screen.getByText('DO Type (0)')).toBeTruthy()
-	expect(screen.queryAllByTestId(/^card_/)).toHaveLength(0)
+	const names = [
+		'ln-a, ln-b',
+		'do-a, do-b, do-c',
+		'da-a, da-b',
+		'enum-a, enum-b'
+	]
+	for (const name of names) {
+		expect(screen.queryByRole('button', { name })).toBeNull()
+	}
 })

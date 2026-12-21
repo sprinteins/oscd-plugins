@@ -24,7 +24,7 @@ describe('GIVEN groups of duplicate types', () => {
 	it('WHEN rendered THEN each card previews its types and shows the total', () => {
 		render(GroupCardList, { itemSets, onclick: onSelect })
 
-		const card = screen.getByTestId('card_0')
+		const card = screen.getByRole('button', { name: 'A, B, C, D' })
 		expect(
 			within(card)
 				.getAllByRole('listitem')
@@ -40,8 +40,8 @@ describe('GIVEN groups of duplicate types', () => {
 			onclick: onSelect,
 			selectedIndex: 0
 		})
-		const first = screen.getByTestId('card_0')
-		const second = screen.getByTestId('card_1')
+		const first = screen.getByRole('button', { name: 'A, B, C, D' })
+		const second = screen.getByRole('button', { name: 'E, F' })
 
 		await user.click(second)
 
@@ -59,5 +59,5 @@ describe('GIVEN groups of duplicate types', () => {
 it('GIVEN no duplicate groups WHEN rendered THEN no cards are shown', () => {
 	render(GroupCardList, { onclick: () => {} })
 
-	expect(screen.queryAllByTestId(/^card_/)).toHaveLength(0)
+	expect(screen.queryAllByRole('button')).toHaveLength(0)
 })
