@@ -6,7 +6,8 @@ import {
 	getBlockMove
 } from '@/headless/template-blocks.headless'
 import { docTemplatesStore } from '@/stores'
-import { CreateTableDialog, openDialog } from '@/ui/components/dialog'
+import CreateTableDialog from '@/ui/components/dialog/create-table-dialog.svelte'
+import { openDialog } from '@/ui/components/dialog/open-dialog'
 import ElementWrapper from '@/ui/components/element-wrapper/element-wrapper.svelte'
 import ImageElement from '@/ui/components/elements/image-element/image-element.svelte'
 import NetworkElement from '@/ui/components/elements/network-element/network-element.svelte'

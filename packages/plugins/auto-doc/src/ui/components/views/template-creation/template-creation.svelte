@@ -6,8 +6,10 @@ import { onMount } from 'svelte'
 import { clickOutside } from '@/actions'
 import { pdfGenerator } from '@/pdf'
 import { docTemplatesStore } from '@/stores'
-import { ActionMenu, TemplateBuilder } from '@/ui/components'
-import { InvaliditiesReportDialog, openDialog } from '@/ui/components/dialog'
+import ActionMenu from '@/ui/components/action-menu/action-menu.svelte'
+import InvaliditiesReportDialog from '@/ui/components/dialog/invalidities-report-dialog.svelte'
+import { openDialog } from '@/ui/components/dialog/open-dialog'
+import TemplateBuilder from '@/ui/components/template-builder/template-builder.svelte'
 import { type NavigateProps, View } from '../view-navigator/view'
 
 interface Props extends NavigateProps {

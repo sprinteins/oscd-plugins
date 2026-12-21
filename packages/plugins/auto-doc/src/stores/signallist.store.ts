@@ -1,6 +1,6 @@
 import { pluginGlobalStore } from '@oscd-plugins/core-ui-svelte'
 // STORES
-import { SignalType } from './index'
+import { SignalType } from './signallist.store.d'
 // TYPES
 import type {
 	DataObjectInformation,

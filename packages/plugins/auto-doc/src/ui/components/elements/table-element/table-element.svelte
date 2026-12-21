@@ -2,7 +2,8 @@
 import { Button } from '@oscd-plugins/core-ui-svelte'
 import Braces from 'lucide-svelte/icons/braces'
 import CircleHelp from 'lucide-svelte/icons/circle-help'
-import { openDialog, PlaceholderHelpDialog } from '@/ui/components/dialog'
+import { openDialog } from '@/ui/components/dialog/open-dialog'
+import PlaceholderHelpDialog from '@/ui/components/dialog/placeholder-help-dialog.svelte'
 import Tooltip from '@/ui/components/tooltip/tooltip.svelte'
 import TableColumn from './table-column.svelte'
 

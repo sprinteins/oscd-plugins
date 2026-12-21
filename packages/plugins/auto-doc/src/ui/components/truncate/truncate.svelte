@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Tooltip } from '@/ui/components'
+import Tooltip from '@/ui/components/tooltip/tooltip.svelte'
 import type { TooltipPosition } from '@/ui/components/tooltip/types.tooltip'
 
 interface Props {

@@ -4,7 +4,8 @@ import Copy from 'lucide-svelte/icons/copy'
 import Download from 'lucide-svelte/icons/download'
 import Pencil from 'lucide-svelte/icons/pencil'
 import Trash2 from 'lucide-svelte/icons/trash-2'
-import { Tooltip, Truncate } from '@/ui/components'
+import Tooltip from '@/ui/components/tooltip/tooltip.svelte'
+import Truncate from '@/ui/components/truncate/truncate.svelte'
 import type { Template } from '@/ui/components/views/template-overview/types.template-overview'
 
 interface Props {
