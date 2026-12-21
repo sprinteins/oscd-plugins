@@ -16,7 +16,9 @@
 		"check": "svelte-check --tsconfig ./tsconfig.json && tsc -p tsconfig.node.json",
 		"//====== TEST ======//": "",
 		"test": "vitest",
-		"test:browser": "vitest --config vitest.browser.config.ts"
+		"test:browser": "vitest --config vitest.browser.config.ts",
+		"//====== CI ======//": "",
+		"ci-tests": "pnpm run check && pnpm run build && pnpm exec vitest run && pnpm exec vitest run --config vitest.browser.config.ts"
 	},
 	"files": [
 		"dist"
