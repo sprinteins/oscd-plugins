@@ -1,6 +1,9 @@
 <script lang="ts">
 import { Button, Input, Label } from '@oscd-plugins/core-ui-svelte'
-import { areTableDimensionsValid, TABLE_DIMENSIONS } from '@/headless'
+import {
+	areTableDimensionsValid,
+	TABLE_DIMENSIONS
+} from '@/headless/template-blocks.headless'
 import { closeDialog } from './open-dialog'
 
 interface Props {

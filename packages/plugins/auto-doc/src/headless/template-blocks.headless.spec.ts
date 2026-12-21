@@ -1,6 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { MOVE_BLOCK_DIRECTION } from '@/constants'
-import { areTableDimensionsValid, createTableData, getBlockMove } from './index'
+import {
+	areTableDimensionsValid,
+	createTableData,
+	getBlockMove
+} from './template-blocks.headless'
 
 describe('GIVEN the existing two-row table form', () => {
 	it.each([

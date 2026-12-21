@@ -1,7 +1,10 @@
 <script lang="ts">
 import { Button, pluginGlobalStore } from '@oscd-plugins/core-ui-svelte'
 import Plus from 'lucide-svelte/icons/plus'
-import { createTableData, getBlockMove } from '@/headless'
+import {
+	createTableData,
+	getBlockMove
+} from '@/headless/template-blocks.headless'
 import { docTemplatesStore } from '@/stores'
 import { CreateTableDialog, openDialog } from '@/ui/components/dialog'
 import ElementWrapper from '@/ui/components/element-wrapper/element-wrapper.svelte'
