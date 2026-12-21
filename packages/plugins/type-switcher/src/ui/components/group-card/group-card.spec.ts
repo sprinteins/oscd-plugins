@@ -29,7 +29,7 @@ it('GIVEN a duplicate group WHEN it is focused and activated with the keyboard T
 		dataTestid: 'duplicate-card',
 		selected: false
 	})
-	const card = screen.getByRole('button')
+	const card = screen.getByRole('button', { name: 'Type A, Type B' })
 	card.focus()
 
 	await user.keyboard('{Enter}')

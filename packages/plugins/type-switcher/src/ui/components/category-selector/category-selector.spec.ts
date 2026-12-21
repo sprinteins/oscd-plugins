@@ -17,9 +17,7 @@ describe('GIVEN the available type categories', () => {
 
 	it('WHEN rendered THEN it displays each category', () => {
 		for (const label of ['LN Type', 'DO Type', 'DA Type', 'Enum Type']) {
-			expect(
-				screen.getByTestId(`categories_${label}`).textContent
-			).toContain(label)
+			expect(screen.getByRole('button', { name: label })).toBeTruthy()
 		}
 	})
 

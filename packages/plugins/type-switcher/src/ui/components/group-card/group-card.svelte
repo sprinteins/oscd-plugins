@@ -24,6 +24,7 @@ let titleText = $derived(items.join('\n'))
 		? 'border-primary shadow'
 		: 'hover:border-dashed hover:border-primary'}"
 	aria-pressed={selected}
+	aria-label={items.join(', ')}
 	{onclick}
 	data-testid={dataTestid}
 	title={titleText}
