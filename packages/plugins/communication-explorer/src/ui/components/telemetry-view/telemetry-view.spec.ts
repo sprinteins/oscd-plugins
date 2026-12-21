@@ -48,6 +48,7 @@ vi.mock('../../../headless/services/_func-layout-calculation', () => ({
 afterEach(() => {
 	cleanup()
 	filterState.set(structuredClone(defaultSelection))
+	vi.restoreAllMocks()
 })
 
 function parseSCL(scl: string): XMLDocument {

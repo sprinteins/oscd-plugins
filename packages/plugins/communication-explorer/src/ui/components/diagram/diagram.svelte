@@ -274,6 +274,7 @@ async function handleMouseWheel(e: WheelEvent) {
 								isIEDSelected={isIEDSelected(node)}
 								{showBayLabels}
 								testid={`ied-${node.label}`}
+								onactivate={() => handleIEDSelect(node)}
 							/>
 						</foreignObject>
 					{/if}
