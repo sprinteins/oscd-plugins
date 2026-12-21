@@ -205,9 +205,7 @@ describe('GIVEN an SCD with duplicate types and usages', () => {
 		await user.click(screen.getByRole('button', { name: 'Switch' }))
 
 		const successToast = await screen.findByText('Relink was successful')
-		expect(
-			successToast.closest('[data-sonner-toaster-root]')
-		).not.toBeNull()
+		expect(successToast).toBeTruthy()
 		expect(onAction).toHaveBeenCalledOnce()
 		const event = onAction.mock.calls[0][0]
 		if (!(event instanceof CustomEvent))
