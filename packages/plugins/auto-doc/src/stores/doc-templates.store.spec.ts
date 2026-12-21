@@ -1,28 +1,39 @@
 import { pluginGlobalStore } from '@oscd-plugins/core-ui-svelte'
+import { handleEdit } from '@openscd/oscd-editor'
 import { type Writable, get, writable } from 'svelte/store'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { docTemplatesStore } from './doc-templates.store'
 import { eventStore } from './index'
 
-// TODO: Is it ok to use a fixed uuid for all tests?
-vi.mock('uuid', () => {
-	return { v4: () => '8f197878-d499-477c-af77-84b594d320f9' }
-})
+const uuid = vi.hoisted(() => ({ next: 0 }))
+
+vi.mock('uuid', () => ({
+	v4: () => `00000000-0000-4000-8000-${String(++uuid.next).padStart(12, '0')}`
+}))
 
 describe('DocumentTemplateStore', () => {
 	let xmlDocument: Writable<XMLDocument | undefined>
 	let xmlDoc: XMLDocument
 
 	beforeEach(() => {
+		uuid.next = 0
 		xmlDocument = writable<XMLDocument | undefined>(undefined)
 		const parser = new DOMParser()
 		const xmlString = '<SCL></SCL>'
 		xmlDoc = parser.parseFromString(xmlString, 'application/xml')
 		xmlDocument.set(xmlDoc)
 		pluginGlobalStore.xmlDocument = xmlDoc
-		pluginGlobalStore.host = document.createElement('SCL')
+		const host = document.createElement('SCL')
+		host.addEventListener('oscd-edit-v2', (event) => {
+			handleEdit(event.detail.edit)
+		})
+		pluginGlobalStore.host = host
 
 		docTemplatesStore.init()
+	})
+
+	afterEach(() => {
+		vi.restoreAllMocks()
 	})
 
 	it('should create a "private" element with type="AUTO_DOC" if it does not exist', () => {

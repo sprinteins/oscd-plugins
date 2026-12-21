@@ -1,7 +1,7 @@
 {
 	"name": "@oscd-plugins/auto-doc",
 	"private": true,
-	"version": "1.19.0",
+	"version": "1.19.1",
 	"type": "module",
 	"scripts": {
 		"//====== DEV ======//": "",
@@ -15,7 +15,10 @@
 		"//====== SVELTE ======//": "",
 		"check": "svelte-check --tsconfig ./tsconfig.json && tsc -p tsconfig.node.json",
 		"//====== TEST ======//": "",
-		"test": "vitest"
+		"test": "vitest",
+		"test:browser": "vitest --config vitest.browser.config.ts",
+		"//====== CI ======//": "",
+		"ci-tests": "pnpm run check && pnpm run build && pnpm exec vitest run && pnpm exec vitest run --config vitest.browser.config.ts"
 	},
 	"files": [
 		"dist"
@@ -29,14 +32,6 @@
 	"dependencies": {
 		"@oscd-plugins/communication-explorer": "workspace:^",
 		"@oscd-plugins/network-explorer": "workspace:^",
-		"@smui/button": "8.0.3",
-		"@smui/checkbox": "^8.0.3",
-		"@smui/data-table": "^8.0.3",
-		"@smui/dialog": "8.0.3",
-		"@smui/icon-button": "^8.0.3",
-		"@smui/list": "^8.0.3",
-		"@smui/menu": "^8.0.3",
-		"@smui/textfield": "^8.0.3",
 		"@tiptap/core": "^2.11.5",
 		"@tiptap/extension-list-item": "^2.11.5",
 		"@tiptap/extension-text-style": "^2.11.5",
@@ -45,21 +40,21 @@
 		"@tiptap/starter-kit": "^2.11.5",
 		"jspdf": "^2.5.2",
 		"jspdf-autotable": "^3.8.4",
+		"lucide-svelte": "^0.474.0",
 		"uuid": "^10.0.0",
 		"zipcelx": "^1.6.2"
 	},
 	"devDependencies": {
+		"@openscd/oscd-editor": "^1.8.0",
 		"@oscd-plugins/core": "workspace:^",
 		"@oscd-plugins/core-api": "workspace:^",
 		"@oscd-plugins/core-standard": "workspace:^",
 		"@oscd-plugins/core-ui-svelte": "workspace:^",
-		"@oscd-plugins/ui": "workspace:^",
-		"@smui/form-field": "^8.0.3",
-		"@smui/radio": "^8.0.3",
-		"@smui/select": "8.0.0-beta.3",
 		"@sveltejs/vite-plugin-svelte": "^5.0.3",
 		"@tsconfig/svelte": "^5.0.4",
 		"@types/uuid": "^10.0.0",
+		"@types/zipcelx": "^1.5.2",
+		"@vitest/browser": "^3.2.7",
 		"autoprefixer": "^10.4.20",
 		"concurrently": "^7.6.0",
 		"html-to-image": "1.11.11",

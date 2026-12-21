@@ -1,17 +1,16 @@
 <script lang="ts">
-import { type NavigateProps, View } from '../view-navigator/view'
-import { clickOutside } from '@/actions'
-import { docTemplatesStore } from '@/stores'
-import type { InvalditiesReport } from '@/stores'
-import { TemplateBuilder } from '@/ui/components'
-import { pdfGenerator } from '@/pdf'
-import InvaliditiesReportDialog from '../../../components/dialog/invalidities-report-dialog.svelte'
-import { CustomIconButton } from '@oscd-plugins/ui/src/components'
-import Button, { Label } from '@smui/button'
-import Textfield from '@smui/textfield'
+import { Button, Input, Label, Textarea } from '@oscd-plugins/core-ui-svelte'
+import ArrowLeft from 'lucide-svelte/icons/arrow-left'
+import Pencil from 'lucide-svelte/icons/pencil'
 import { onMount } from 'svelte'
-import Menu from '@smui/menu'
-import List, { Item } from '@smui/list'
+import { clickOutside } from '@/actions'
+import { pdfGenerator } from '@/pdf'
+import { docTemplatesStore } from '@/stores'
+import ActionMenu from '@/ui/components/action-menu/action-menu.svelte'
+import InvaliditiesReportDialog from '@/ui/components/dialog/invalidities-report-dialog.svelte'
+import { openDialog } from '@/ui/components/dialog/open-dialog'
+import TemplateBuilder from '@/ui/components/template-builder/template-builder.svelte'
+import { type NavigateProps, View } from '../view-navigator/view'
 
 interface Props extends NavigateProps {
 	id: string | null
@@ -23,12 +22,8 @@ let title = $state('')
 let description = $state('')
 let isMetadataVisible = $state(false)
 let isGenerating = $state(false)
-let invaliditiesReportDialogOpen = $state(false)
-let invaliditiesReports: InvalditiesReport[] = $state([])
-let pendingOrientation: 'landscape' | 'portrait' = $state('portrait')
-let templateId: string | undefined = undefined
+let templateId: string | undefined
 let template: Element | null = $state(null)
-let menu: Menu
 
 const NO_TITLE_TEXT = 'Untitled Document'
 
@@ -70,11 +65,7 @@ function navigateToOverviewPage() {
 	navigate({ view: View.Home })
 }
 
-function displayTitleAndDescription(
-	e:
-		| (MouseEvent & { currentTarget: EventTarget & HTMLDivElement })
-		| (KeyboardEvent & { currentTarget: EventTarget & HTMLDivElement })
-) {
+function displayTitleAndDescription(e: MouseEvent) {
 	e.stopPropagation()
 	isMetadataVisible = true
 }
@@ -104,22 +95,25 @@ function executePdfGeneration(orientation: 'landscape' | 'portrait') {
 	pdfGenerator
 		.downloadAsPdf(templateId, orientation)
 		.catch((error) => console.error('Error generating PDF:', error))
-		.finally(() => { isGenerating = false })
+		.finally(() => {
+			isGenerating = false
+		})
 }
 
-function downloadTemplateContent(
+async function downloadTemplateContent(
 	orientation: 'landscape' | 'portrait' = 'portrait'
 ) {
 	if (!templateId || isGenerating) return
 
 	const reports = pdfGenerator.validateTemplate(templateId)
 	if (reports.length > 0) {
-		invaliditiesReports = reports
-		pendingOrientation = orientation
-		invaliditiesReportDialogOpen = true
-	} else {
-		executePdfGeneration(orientation)
+		const result = await openDialog(InvaliditiesReportDialog, {
+			reports,
+			canConfirm: true
+		})
+		if (result !== 'confirm') return
 	}
+	executePdfGeneration(orientation)
 }
 </script>
 
@@ -127,51 +121,36 @@ function downloadTemplateContent(
   <header class="header-container">
     <div class="header">
       <div class="template-title">
-        <CustomIconButton
-          icon="arrow_back"
-          color="black"
+        <Button.Root
+          variant="ghost"
+          size="icon"
+          aria-label="Back to overview"
           onclick={askForEmptyTitleConfirmation}
-        />
+        >
+          <ArrowLeft class="!size-6" />
+        </Button.Root>
         <div class="title">
           {templateTitle}
         </div>
-        <CustomIconButton
-          icon="edit"
-          size="small"
-          onclick={(e) => displayTitleAndDescription(e)}
-        />
+        <Button.Root
+          variant="ghost"
+          size="icon"
+          class="size-8"
+          aria-label="Edit title and description"
+          onclick={(e: MouseEvent) => displayTitleAndDescription(e)}
+        >
+          <Pencil />
+        </Button.Root>
       </div>
-      <div>
-        <div>
-          <Button
-            variant="raised"
-            onclick={() => menu.setOpen(true)}
-            disabled={isGenerating}
-          >
-            <Label>
-              {isGenerating ? "Generating..." : "Generate Document"}</Label
-            >
-          </Button>
-          <Menu bind:this={menu} anchorCorner="BOTTOM_LEFT">
-            <List>
-              <Item
-                onSMUIAction={() => {
-                  downloadTemplateContent("portrait");
-                }}
-              >
-                <span>Portrait PDF</span>
-              </Item>
-              <Item
-                onSMUIAction={() => {
-                  downloadTemplateContent("landscape");
-                }}
-              >
-                <span>Landscape PDF</span>
-              </Item>
-            </List>
-          </Menu>
-        </div>
-      </div>
+      <ActionMenu
+        label={isGenerating ? "Generating..." : "Generate Document"}
+        disabled={isGenerating}
+        align="end"
+        items={[
+          { label: "Portrait PDF", onSelect: () => downloadTemplateContent("portrait") },
+          { label: "Landscape PDF", onSelect: () => downloadTemplateContent("landscape") },
+        ]}
+      />
     </div>
   </header>
 
@@ -181,21 +160,24 @@ function downloadTemplateContent(
       class="template-metadata"
       use:clickOutside={closeTitleAndDescription}
       role="dialog"
+      aria-label="Template title and description"
       tabindex="0"
       onkeydown={(e) => e.key === "Escape" && closeTitleAndDescription()}
       onclick={(e) => e.stopPropagation()}
     >
-      <Textfield bind:value={title} variant="outlined" label="Title"
-      ></Textfield>
-      <Textfield
-        bind:value={description}
-        variant="outlined"
-        label="Description"
-        textarea
-        input$rows={4}
-        input$cols={30}
-        input$resizable={false}
-      ></Textfield>
+      <div class="flex flex-col gap-2">
+        <Label.Root for="template-title-input">Title</Label.Root>
+        <Input.Root id="template-title-input" bind:value={title} />
+      </div>
+      <div class="flex flex-col gap-2">
+        <Label.Root for="template-description-input">Description</Label.Root>
+        <Textarea.Root
+          id="template-description-input"
+          class="resize-none"
+          rows={4}
+          bind:value={description}
+        />
+      </div>
     </div>
   {/if}
 
@@ -205,12 +187,6 @@ function downloadTemplateContent(
     {/if}
   </main>
 </div>
-
-<InvaliditiesReportDialog
-    bind:isOpen={invaliditiesReportDialogOpen}
-    reports={invaliditiesReports}
-    onConfirm={() => executePdfGeneration(pendingOrientation)}
-/>
 
 <style lang="scss">
   main.template-builder-container {
@@ -242,12 +218,6 @@ function downloadTemplateContent(
       white-space: nowrap;
     }
   }
-  .template-options {
-    width: 20%;
-    display: flex;
-    justify-content: space-between;
-  }
-
   .template-metadata {
     display: flex;
     flex-direction: column;
@@ -262,5 +232,6 @@ function downloadTemplateContent(
     border-radius: 0.5rem;
     padding: 1.5rem;
     background-color: white;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   }
 </style>

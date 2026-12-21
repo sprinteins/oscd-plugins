@@ -5,7 +5,9 @@ import type { DataTypeTemplates } from '@oscd-plugins/core'
 // SVELTE
 import { get, writable } from 'svelte/store'
 // STORES
-import { dataTypeTemplatesStore, eventStore, pluginStore } from './index'
+import { dataTypeTemplatesStore } from './data-types-templates.store'
+import { eventStore } from './events.store'
+import { pluginStore } from './plugin.store'
 
 //====== STORES ======//
 const { xmlDocument } = pluginStore
@@ -15,7 +17,7 @@ const { xmlDocument } = pluginStore
 //====== ACTIONS ======//
 
 function addElementToXmlDocument(
-	newElementTagName: DataTypeTemplates.AllowedTag,
+	newElementTagName: DataTypeTemplates.AllowedTags,
 	elementAttributes: Record<string, string | null>
 ) {
 	const { dataTypeTemplatesRootElement } = dataTypeTemplatesStore

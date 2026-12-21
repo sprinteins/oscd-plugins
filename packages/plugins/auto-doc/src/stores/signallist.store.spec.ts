@@ -5,7 +5,6 @@ import type {
 } from '@/stores/signallist.store.d'
 import { type Writable, writable } from 'svelte/store'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { pluginStore } from './plugin.store'
 import { signallistStore } from './signallist.store'
 import { SignalType } from './signallist.store.d'
 
@@ -27,6 +26,23 @@ describe('Signallist', () => {
 		pluginGlobalStore.host = document.createElement('SCL')
 		pluginGlobalStore.editCount = 0
 	})
+
+	it.each([
+		{ filter: { UW: 'substation1' }, expected: ['GOOSE', 'SMV', 'Report'] },
+		{
+			filter: { LogicalNodeIEDName: 'IED1' },
+			expected: ['GOOSE', 'SMV', 'Report']
+		},
+		{ filter: { LogicalDeviceInstance: 'LD2' }, expected: ['SMV'] },
+		{ filter: { DataObjectName: 'do3' }, expected: ['SMV'] },
+		{ filter: { signalType: 'goose' }, expected: ['GOOSE'] }
+	])(
+		'GIVEN publisher filters WHEN searching THEN matching signal types are returned',
+		({ filter, expected }) => {
+			const { pdfRows } = signallistStore.getPublishingLogicalDevices(filter)
+			expect(pdfRows.map((row) => row.publisher.signalType)).toEqual(expected)
+		}
+	)
 
 	it('should extract message publishers from XML document', () => {
 		const { pdfRows, invaliditiesReports } =
@@ -148,11 +164,7 @@ describe('Signallist', () => {
 				'application/xml'
 			)
 
-			pluginStore.init({
-				newXMLDocument: xmlDoc,
-				newPluginHostElement: document.createElement('SCL'),
-				newEditCount: 0
-			})
+			pluginGlobalStore.xmlDocument = xmlDoc
 		})
 
 		it('should map nested DOs and DAs', () => {

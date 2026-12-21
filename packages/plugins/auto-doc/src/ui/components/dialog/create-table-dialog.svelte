@@ -1,93 +1,57 @@
 <script lang="ts">
-import Button, { Label } from '@smui/button'
-import Dialog, { Title, Content, Actions } from '@smui/dialog'
-import Textfield from '@smui/textfield'
+import { Button, Input, Label } from '@oscd-plugins/core-ui-svelte'
+import {
+	areTableDimensionsValid,
+	TABLE_DIMENSIONS
+} from '@/headless/template-blocks.headless'
+import { closeDialog } from './open-dialog'
 
 interface Props {
-	isOpen?: boolean
-	onHandleSubmit?: any
+	onHandleSubmit?: (rows: number, columns: number) => void
 }
 
-let {
-	isOpen = $bindable(false),
-	onHandleSubmit = (_rows: number, _columns: number) => {}
-}: Props = $props()
+let { onHandleSubmit = (_rows: number, _columns: number) => {} }: Props =
+	$props()
 
-let rows = $state(2)
+// Only the column count is user-editable; rows keep their default.
+const rows = 2
 let columns = $state(4)
 
-let minRows = 2
-let maxRows = 2
-let minColumns = 1
-let maxColumns = 8
+const { minColumns, maxColumns } = TABLE_DIMENSIONS
 
-function handleSubmit() {
-	const isValidInput = Number(rows) && Number(columns)
-	const isWithinBounds =
-		rows >= minRows &&
-		rows <= maxRows &&
-		columns >= minColumns &&
-		columns <= maxColumns
-
-	if (!isValidInput || !isWithinBounds) {
+function handleSubmit(event: SubmitEvent) {
+	event.preventDefault()
+	if (!areTableDimensionsValid(rows, columns)) {
 		return
 	}
 
 	onHandleSubmit(rows, columns)
+	closeDialog('confirm')
 }
 </script>
 
-<Dialog
-    bind:open={isOpen}
-    aria-labeledby="create-table-dialog-title"
-    aria-describedby="create-table-dialog-content"
+<form
+  class="flex flex-col gap-4"
+  aria-labelledby="create-table-dialog-title"
+  aria-describedby="create-table-dialog-content"
+  onsubmit={handleSubmit}
 >
-    <Title id="create-table-dialog-title">New Table</Title>
-    <Content id="create-table-dialog-content">
-        Specify the dimensions. 
-        <div id="create-table-dialog__input">
-            {#if false}
-                <Textfield 
-                    class="mdc-text-field--with-leading-icon"
-                    bind:value={rows}
-                    variant="outlined"
-                    label={"Rows"}
-                    type="number"
-                    input$min={minRows}
-                    input$max={maxRows}
-                >
-                </Textfield>
-            {/if}
-            <Textfield 
-                bind:value={columns}
-                variant="outlined"
-                label={"Columns"}
-                type="number"
-                input$min={minColumns}
-                input$max={maxColumns}
-            >
-            </Textfield>
-        </div>
-        <Actions>
-            <Button action="none">
-                <Label>Cancel</Label>
-            </Button>
-            <Button action="none" onclick={handleSubmit}>
-                <Label>Add</Label>
-            </Button>
-        </Actions>
-    </Content>
-</Dialog>
-
-<style>
-    #create-table-dialog__input {
-        display: flex;
-
-        margin-top: 1.5rem;
-        gap: 0.5rem;
-    }
-
-    #create-table-dialog__input :global(label){
-        flex: 1;
-    }
-</style>
+  <h2 id="create-table-dialog-title" class="text-lg font-semibold">New Table</h2>
+  <p id="create-table-dialog-content" class="text-sm text-muted-foreground">
+    Specify the dimensions.
+  </p>
+  <div class="flex flex-col gap-2">
+    <Label.Root for="create-table-dialog-columns">Columns</Label.Root>
+    <Input.Root
+      id="create-table-dialog-columns"
+      type="number"
+      min={minColumns}
+      max={maxColumns}
+      bind:value={columns}
+    />
+  </div>
+  <div class="flex justify-end gap-2">
+    <Button.Root variant="ghost" onclick={() => closeDialog('cancel')}>Cancel</Button.Root>
+    <Button.Root type="submit">Add</Button.Root>
+  </div>
+</form>

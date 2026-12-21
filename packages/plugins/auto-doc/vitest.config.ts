@@ -1,6 +1,6 @@
 import { resolve } from 'node:path'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
-import { defineConfig } from 'vitest/config'
+import { configDefaults, defineConfig } from 'vitest/config'
 
 export default defineConfig({
 	plugins: [svelte()],
@@ -12,8 +12,8 @@ export default defineConfig({
 	test: {
 		globals: true,
 		environment: 'jsdom', // Or 'jsdom', depending on your needs
-		setupFiles: './tests/setupTests.ts',
 		include: ['**/*.spec.ts'], // Ensure this pattern matches your test files
+		exclude: [...configDefaults.exclude, '**/*.browser.spec.ts'],
 		server: {
 			deps: {
 				inline: true

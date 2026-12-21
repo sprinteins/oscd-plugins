@@ -1,8 +1,11 @@
 type MS = number
 
-export function debounce(callbackFn: Function, wait: MS) {
+export function debounce<This, Args extends unknown[]>(
+	callbackFn: (this: This, ...args: Args) => void,
+	wait: MS
+) {
 	let timeout: ReturnType<typeof setTimeout>
-	return function (...args: any[]) {
+	return function (this: This, ...args: Args) {
 		clearTimeout(timeout)
 		timeout = setTimeout(() => callbackFn.apply(this, args), wait)
 	}

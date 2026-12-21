@@ -6,7 +6,7 @@ import { createElement } from '@oscd-plugins/core'
 // SVELTE
 import { get, writable } from 'svelte/store'
 // STORES
-import { eventStore } from './index'
+import { eventStore } from './events.store'
 
 //====== STORES ======//
 import { pluginGlobalStore } from '@oscd-plugins/core-ui-svelte'

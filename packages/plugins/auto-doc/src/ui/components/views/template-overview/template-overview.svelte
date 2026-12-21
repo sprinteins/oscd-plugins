@@ -1,30 +1,24 @@
 <script lang="ts">
+import { Checkbox, Label } from '@oscd-plugins/core-ui-svelte'
+import Plus from 'lucide-svelte/icons/plus'
+import { onMount, untrack } from 'svelte'
 import { run } from 'svelte/legacy'
-
-import { docTemplatesStore } from '@/stores'
-import type { InvalditiesReport } from '@/stores'
-import { FileSelector, Table } from '@/ui/components'
 import { pdfGenerator } from '@/pdf'
-import { queryAutoDocElement } from '@/utils'
+import { docTemplatesStore } from '@/stores'
+import ActionMenu from '@/ui/components/action-menu/action-menu.svelte'
+import Table from '@/ui/components/data-table/data-table.svelte'
 import InvaliditiesReportDialog from '@/ui/components/dialog/invalidities-report-dialog.svelte'
-import { IconWrapper } from '@oscd-plugins/ui'
-import Button, { Label } from '@smui/button'
-import Checkbox from '@smui/checkbox'
-import List, { Item, Text } from '@smui/list'
-import Menu from '@smui/menu'
-import { onMount } from 'svelte'
+import { openDialog } from '@/ui/components/dialog/open-dialog'
+import FileSelector from '@/ui/components/file-selector/file-selector.svelte'
+import { queryAutoDocElement } from '@/utils'
 import { type NavigateProps, View } from '../view-navigator/view'
 import type { Template } from './types.template-overview'
 
 let { navigate }: NavigateProps = $props()
 
-let menu: Menu
 let fileSelector: FileSelector
 let isMasterTemplate = $state(docTemplatesStore.getMasterTemplateFlag())
 let allTemplates: Element[] = $state([])
-let invaliditiesReportDialogOpen = $state(false)
-let invaliditiesReports: InvalditiesReport[] = $state([])
-let onConfirmPdfGeneration: (() => void) | undefined = $state(undefined)
 const emptyTitleOrDescription = 'N/A'
 
 onMount(() => {
@@ -84,12 +78,13 @@ function deleteTemplate(templateId: string) {
 async function downloadTemplateContent(templateId: string) {
 	const reports = pdfGenerator.validateTemplate(templateId)
 	if (reports.length > 0) {
-		invaliditiesReports = reports
-		onConfirmPdfGeneration = () => pdfGenerator.downloadAsPdf(templateId, 'portrait')
-		invaliditiesReportDialogOpen = true
-	} else {
-		await pdfGenerator.downloadAsPdf(templateId, 'portrait')
+		const result = await openDialog(InvaliditiesReportDialog, {
+			reports,
+			canConfirm: true
+		})
+		if (result !== 'confirm') return
 	}
+	await pdfGenerator.downloadAsPdf(templateId, 'portrait')
 }
 
 function navigateToEditTemplate(templateId: string) {
@@ -119,7 +114,9 @@ let templatesConvertedToTableRow = $derived(
 		.sort((a, b) => b.lastEdited.getTime() - a.lastEdited.getTime())
 )
 $effect(() => {
-	docTemplatesStore.setMasterTemplateFlag(isMasterTemplate)
+	const isMaster = isMasterTemplate
+	// Dispatching reads plugin-global state; tracking it re-dispatches on every edit.
+	untrack(() => docTemplatesStore.setMasterTemplateFlag(isMaster))
 })
 let importToolTipText = $derived(
 	isMasterTemplate ? 'No import allowed for master templates' : ''
@@ -128,39 +125,23 @@ let importToolTipText = $derived(
 
 <div class="template-overview">
   <header class="template-controls">
-    <Button
-      variant="raised"
-      class="btn-pill btn-pill-primary"
-      onclick={() => menu.setOpen(true)}
-    >
-      <IconWrapper fillColor="white" icon="add" />
-      <Label>Add template</Label>
-    </Button>
+    <ActionMenu
+      label="Add template"
+      icon={Plus}
+      items={[
+        { label: "New", onSelect: navigateToCreateTemplate },
+        {
+          label: "Import from",
+          onSelect: openFileSelectorIfNotMasterTemplate,
+          disabled: isMasterTemplate,
+          title: importToolTipText,
+        },
+      ]}
+    />
     <FileSelector bind:this={fileSelector} onchange={onImportTemplate} />
-    <Menu bind:this={menu}>
-      <List>
-        <Item
-          onSMUIAction={() => {
-            // Use timeout to prevent an error from dispatching smui action event
-            // for some reason smui action event is not cancelable, so preventDefault() does not work
-            setTimeout(navigateToCreateTemplate, 0);
-          }}
-        >
-          <Text>New</Text>
-        </Item>
-        <Item
-          onSMUIAction={() => openFileSelectorIfNotMasterTemplate()}
-          title={importToolTipText}
-        >
-          <Text class={isMasterTemplate ? "cursor-not-allowed" : ""}
-            >Import from</Text
-          >
-        </Item>
-      </List>
-    </Menu>
-    <div class="master-template-checkbox-area">
-      <Checkbox bind:checked={isMasterTemplate} />
-      <span>Master Template</span>
+    <div class="flex items-center gap-2">
+      <Checkbox.Root id="master-template-checkbox" bind:checked={isMasterTemplate} />
+      <Label.Root for="master-template-checkbox">Master Template</Label.Root>
     </div>
   </header>
   <main>
@@ -174,16 +155,7 @@ let importToolTipText = $derived(
   </main>
 </div>
 
-<InvaliditiesReportDialog
-    bind:isOpen={invaliditiesReportDialogOpen}
-    reports={invaliditiesReports}
-    onConfirm={onConfirmPdfGeneration}
-/>
-
 <style lang="scss">
-  $clr-secondary: var(--mdc-theme-secondary);
-  $clr-secondary-15: #494fbfcd;
-
   .template-overview {
     padding: 2rem;
   }
@@ -191,37 +163,6 @@ let importToolTipText = $derived(
     margin: 0 0 1rem 1rem;
     display: flex;
     justify-content: space-between;
-    & :global(.btn-pill) {
-      border-radius: 2em;
-      cursor: pointer;
-      border-color: $clr-secondary;
-    }
-
-    & :global(.btn-pill-outlined) {
-      color: $clr-secondary;
-      &:hover {
-        background-color: $clr-secondary;
-        color: white;
-      }
-    }
-
-    & :global(.btn-pill-primary) {
-      background-color: $clr-secondary;
-      color: white;
-
-      &:hover {
-        background-color: $clr-secondary-15;
-      }
-    }
-  }
-
-  .master-template-checkbox-area {
-    display: flex;
     align-items: center;
-  }
-
-  :global(.cursor-not-allowed) {
-    cursor: not-allowed;
-    color: #a6a6a6;
   }
 </style>
