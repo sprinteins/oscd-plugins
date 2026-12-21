@@ -47,6 +47,9 @@ let bays = $derived(Array.from(node.bays ?? []).join(', '))
 		class:disabled
 		class:selected={isIEDSelected}
 		data-testid={testid}
+		role="button"
+		aria-label={node.label}
+		tabindex="0"
 		style="height: {node.iedHeight}px"
 	>
 		{node.label}
