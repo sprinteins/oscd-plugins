@@ -57,4 +57,28 @@ describe('GIVEN connection direction filters', () => {
 			outgoingMessageFilterActive: true
 		})
 	})
+
+	it('WHEN the published filter is activated THEN the store keeps incoming connections only', async () => {
+		const user = userEvent.setup()
+		filterState.set({
+			...get(filterState),
+			incomingConnections: true,
+			outgoingConnections: true,
+			incomingMessageFilterActive: false,
+			outgoingMessageFilterActive: false
+		} satisfies SelectedFilter)
+		render(ConnectionTypeFilter, {
+			isFilterIncomingActive: false,
+			isFilterOutgoingActive: false
+		})
+
+		await user.click(screen.getByRole('button', { name: 'Published' }))
+
+		expect(get(filterState)).toMatchObject({
+			incomingConnections: true,
+			outgoingConnections: false,
+			incomingMessageFilterActive: true,
+			outgoingMessageFilterActive: false
+		})
+	})
 })

@@ -92,6 +92,7 @@ async function initInfos(
 	}
 
 	if (root !== lastUsedRoot) {
+		clearIEDSelection()
 		const iedInfos = getIEDCommunicationInfos(root)
 		lastExtractedInfos = iedInfos
 		lastExtractedBays = getBays(root)

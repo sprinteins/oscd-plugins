@@ -12,6 +12,7 @@ interface Props {
 	showBayLabels?: boolean
 	disabled?: boolean
 	testid?: string
+	onactivate?: () => void
 }
 
 let {
@@ -20,10 +21,20 @@ let {
 	isIEDSelected = false,
 	showBayLabels = false,
 	disabled = false,
-	testid = ''
+	testid = '',
+	onactivate
 }: Props = $props()
 
 let bays = $derived(Array.from(node.bays ?? []).join(', '))
+
+function handleKeyDown(event: KeyboardEvent) {
+	if (event.key !== 'Enter' && event.key !== ' ') {
+		return
+	}
+
+	event.preventDefault()
+	onactivate?.()
+}
 </script>
 
 {#if node}
@@ -47,6 +58,10 @@ let bays = $derived(Array.from(node.bays ?? []).join(', '))
 		class:disabled
 		class:selected={isIEDSelected}
 		data-testid={testid}
+		role="button"
+		aria-label={node.label}
+		tabindex="0"
+		onkeydown={handleKeyDown}
 		style="height: {node.iedHeight}px"
 	>
 		{node.label}

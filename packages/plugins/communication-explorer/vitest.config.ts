@@ -22,7 +22,13 @@ export default defineConfig({
 		coverage: {
 			provider: 'v8',
 			reporter: ['text', 'html'],
-			exclude: ['src/**/*.spec.ts', 'src/**/*.d.ts']
+			include: ['src/**/*.{ts,svelte}'],
+			exclude: [
+				'src/**/*.spec.ts',
+				'src/**/*.d.ts',
+				'src/test-setup.ts',
+				'src/testing/**'
+			]
 		}
 	}
 })

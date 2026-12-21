@@ -1,7 +1,12 @@
 import { render, screen } from '@testing-library/svelte'
-import { describe, expect, it } from 'vitest'
+import userEvent from '@testing-library/user-event'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { IEDElkNode } from '../nodes'
 import { IEDElement } from '.'
+
+afterEach(() => {
+	vi.restoreAllMocks()
+})
 
 function createNode(label: string, isRelevant: boolean): IEDElkNode {
 	return {
@@ -51,5 +56,19 @@ describe('GIVEN an IED element', () => {
 		render(IEDElement, { node, isIEDSelected: true })
 		const stuff = screen.getByText(label)
 		expect(stuff.classList.contains('selected')).toBeTruthy()
+	})
+
+	it('GIVEN a keyboard-focused IED WHEN Enter is pressed THEN selection is activated', async () => {
+		const onactivate = vi.fn()
+		const user = userEvent.setup()
+		render(IEDElement, {
+			node: createNode('IED1', true),
+			onactivate
+		})
+
+		screen.getByRole('button', { name: 'IED1' }).focus()
+		await user.keyboard('{Enter}')
+
+		expect(onactivate).toHaveBeenCalled()
 	})
 })
